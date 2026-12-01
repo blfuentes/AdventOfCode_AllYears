@@ -31,6 +31,7 @@
   <Project Path="AdventOfCode_2023_FSharp\AdventOfCode_2023_FSharp.fsproj" />
   <Project Path="AdventOfCode_2024_FSharp\AdventOfCode_2024_FSharp.fsproj" />
   <Project Path="AdventOfCode_2025_FSharp\AdventOfCode_2025_FSharp.fsproj" />
+  <Project Path="AdventOfCode_2026_CSharp/AdventOfCode_2026_CSharp.csproj" />
   <Project Path="AdventOfCode_2026_FSharp\AdventOfCode_2026_FSharp.fsproj" Id="9587ba1b-3810-416b-8aa9-194f9205dc49" />
   <Project Path="AdventOfCode_AlgoLib_CSharp/AdventOfCode_AlgoLib_CSharp.csproj" Id="06f6e773-a1d6-40b8-bb3f-2c3407f87f96" />
   <Project Path="AdventOfCode_Api_FSharp\AdventOfCode_Api_FSharp.fsproj" />
