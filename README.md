@@ -19,14 +19,14 @@ https://adventofcode.com/
 | [2023](#2023-fc)                 | ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💢💫          | (50/50)   |
 | [2024](#2024-fgo)                | ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💢⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💫          | (50/50)   |
 | [2025](#2025-fgorust)            | ⭐⭐⭐⭐⭐⭐⭐⭐⭐💢⭐💫                                    | (24/24)   |
-| [2026](#2026-f)                  | ❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️                                    | (0/24)    |
-| Overall                          | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ (95,62%) | (524/548) |
+| [2026](#2026-f)                  | ⭐❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️                                    | (2/24)    |
+| Overall                          | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ (95,98%) | (526/548) |
 
 ## Languages by Year
 
 | Language   | [2015](#2015-fgoc) | [2016](#2016-fc) | [2017](#2017-fc) | [2018](#2018-ftypescriptpythonc) | [2019](#2019-f) | [2020](#2020-f) | [2021](#2021-f) | [2022](#2022-f) | [2023](#2023-fc) | [2024](#2024-fgo) | [2025](#2025-fgorust) | [2026](#2026-f) |
 | ---------- | ------------------ | ---------------- | ---------------- | -------------------------------- | --------------- | --------------- | --------------- | --------------- | ---------------- | ----------------- | --------------------- | --------------- |
-| F#         | 💫                 | 💫               | 💫               | ⭐                               | 💫              | 💫              | 💫              | 💫              | 💫               | 💫                | 💫                    |                 |
+| F#         | 💫                 | 💫               | 💫               | ⭐                               | 💫              | 💫              | 💫              | 💫              | 💫               | 💫                | 💫                    | ⭐               |
 | Go         | ⭐                 |                  |                  |                                  |                 |                 |                 |                 |                  | ⭐                | 💫                    |                 |
 | C#         | 💫                 | 💫               | 💫               | ⭐                               |                 |                 |                 |                 |                  |                   |                       |                 |
 | TypeScript |                    |                  |                  | ⭐                               |                 |                 |                 |                 |                  |                   |                       |                 |
@@ -429,19 +429,19 @@ https://adventofcode.com/2025
 
 https://adventofcode.com/2026
 
-❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️ (0/12)
+⭐❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️ (1/12)
 
-| Day                                                 | F#  |
-| --------------------------------------------------- | --- |
-| [Day 1](https://adventofcode.com/2026/day/1): ???   |     |
-| [Day 2](https://adventofcode.com/2026/day/2): ???   |     |
-| [Day 3](https://adventofcode.com/2026/day/3): ???   |     |
-| [Day 4](https://adventofcode.com/2026/day/4): ???   |     |
-| [Day 5](https://adventofcode.com/2026/day/5): ???   |     |
-| [Day 6](https://adventofcode.com/2026/day/6): ???   |     |
-| [Day 7](https://adventofcode.com/2026/day/7): ???   |     |
-| [Day 8](https://adventofcode.com/2026/day/8): ???   |     |
-| [Day 9](https://adventofcode.com/2026/day/9): ???   |     |
-| [Day 10](https://adventofcode.com/2026/day/10): ??? |     |
-| [Day 11](https://adventofcode.com/2026/day/11): ??? |     |
-| [Day 12](https://adventofcode.com/2026/day/12): ??? |     |
+| Day                                                       | F#  |
+| --------------------------------------------------------- | --- |
+| [Day 1](https://adventofcode.com/2026/day/1): Dusty Shed  | ✔️ [F# Part 1](./AdventOfCode_2026_FSharp/day01/day01_part01.fs)<br>✔️ [F# Part 2](./AdventOfCode_2026_FSharp/day01/day01_part02.fs) |
+| [Day 2](https://adventofcode.com/2026/day/2): ???         |     |
+| [Day 3](https://adventofcode.com/2026/day/3): ???         |     |
+| [Day 4](https://adventofcode.com/2026/day/4): ???         |     |
+| [Day 5](https://adventofcode.com/2026/day/5): ???         |     |
+| [Day 6](https://adventofcode.com/2026/day/6): ???         |     |
+| [Day 7](https://adventofcode.com/2026/day/7): ???         |     |
+| [Day 8](https://adventofcode.com/2026/day/8): ???         |     |
+| [Day 9](https://adventofcode.com/2026/day/9): ???         |     |
+| [Day 10](https://adventofcode.com/2026/day/10): ???       |     |
+| [Day 11](https://adventofcode.com/2026/day/11): ???       |     |
+| [Day 12](https://adventofcode.com/2026/day/12): ???       |     |
