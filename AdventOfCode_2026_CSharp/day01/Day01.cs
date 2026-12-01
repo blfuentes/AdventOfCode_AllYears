@@ -13,8 +13,7 @@ public class Day01(bool isTest = false) : BaseDay("01", isTest)
             .CountBy(l => l)
             .OrderBy(g => g.Value)
             .TakeLast(3)
-            .Select(a => int.Parse(a.Key))
-            .Aggregate((a, b) => a * b);
+            .Aggregate(1, (product, entry) => product * int.Parse(entry.Key));
     }
 
     public override string SolvePart1()
@@ -35,8 +34,7 @@ public class Day01(bool isTest = false) : BaseDay("01", isTest)
             .CountBy(l => l)
             .OrderBy(g => g.Value)
             .Take(3)
-            .Select(a => int.Parse(a.Key))
-            .Aggregate((a, b) => a * b);
+            .Aggregate(1, (product, entry) => product * int.Parse(entry.Key));
     }
 
     public override string SolvePart2()

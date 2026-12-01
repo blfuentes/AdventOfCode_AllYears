@@ -10,8 +10,8 @@ let execute() =
     //let path = "day01/test_input_01.txt"
     let path = "day01/day01_input.txt"
 
-    parseContent (LocalHelper.GetLinesFromFile path)
+    LocalHelper.GetLinesFromFile path
     |> Array.countBy id
     |> Array.sortBy snd
     |> Array.take 3
-    |> Array.fold(fun product (value, _) -> product * value) 1
+    |> Array.fold (fun product (value, _) -> product * int(value)) 1
