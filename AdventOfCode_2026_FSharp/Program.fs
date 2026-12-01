@@ -121,5 +121,7 @@ let main argv =
     printfn "Total execution: %s" (Utilities.ms timespan.Ticks)
 
     //
-    let endprogram = Console.ReadLine()
+    printfn("Press any key to finish...")
+    Console.ReadLine() |> ignore
+    
     0 // return an integer exit code
