@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Zig Debug",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/AdventOfCode_2026_Zig/zig-out/bin/AdventOfCode_2026_Zig.exe",
+      "preLaunchTask": "build Zig 2026",
+      "cwd": "${workspaceFolder}/AdventOfCode_2026_Zig"
+    }
+  ]
+}

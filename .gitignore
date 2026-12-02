@@ -20,3 +20,4 @@ x64
 *.aps
 *.rc
 __pycache__
+.zig-cache

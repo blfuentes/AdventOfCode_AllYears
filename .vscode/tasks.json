@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build Zig 2026",
+      "type": "shell",
+      "command": "zig",
+      "args": ["build", "-Doptimize=Debug"],
+      "options": {
+        "cwd": "${workspaceFolder}/AdventOfCode_2026_Zig"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
