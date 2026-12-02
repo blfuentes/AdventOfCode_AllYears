@@ -15,11 +15,9 @@ public class Day02(bool isTest = false) : BaseDay("02", isTest)
         int currentIdx = 0;
         foreach (var i in Content)
         {
-            var index = _colorPattern.IndexOf(i);
-            traveling += (index == currentIdx) ?
-                _colorPattern.Length :
-                (index - currentIdx + _colorPattern.Length) % _colorPattern.Length;
-            currentIdx = index;
+            var cIdx = _colorPattern.IndexOf(i);
+            traveling += cIdx - currentIdx + ((currentIdx >= cIdx) ? _colorPattern.Length : 0);
+            currentIdx = cIdx;
         }
         return traveling;
     }
@@ -41,11 +39,9 @@ public class Day02(bool isTest = false) : BaseDay("02", isTest)
         int currentIdx = 0;
         foreach (var i in Content.OrderBy(_priorityPattern.IndexOf))
         {
-            var index = _colorPattern.IndexOf(i);
-            traveling += (index == currentIdx) ?
-                _colorPattern.Length :
-                (index - currentIdx + _colorPattern.Length) % _colorPattern.Length;
-            currentIdx = index;
+            var cIdx = _colorPattern.IndexOf(i);
+            traveling += cIdx - currentIdx + ((currentIdx >= cIdx) ? _colorPattern.Length : 0);
+            currentIdx = cIdx;
         }
         return traveling;
     }

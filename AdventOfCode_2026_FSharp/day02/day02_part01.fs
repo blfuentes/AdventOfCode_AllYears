@@ -9,13 +9,9 @@ let execute() =
     let pattern = "roygbv"
     let instructions = LocalHelper.GetContentFromFile path
 
-    let mutable traveling = 0
-    let mutable currentIdx = 0
-    for i in instructions do
-        let index = pattern.IndexOf(i)
-        if index > currentIdx then
-            traveling <- traveling + index - currentIdx
-        else
-            traveling <- traveling + pattern.Length - currentIdx + index
-        currentIdx <- index
-    traveling
+    Seq.fold(fun (traveling, index) (i:char) ->
+        let cIdx = pattern.IndexOf(i)
+        let t = traveling + cIdx - index + (if index >= cIdx then pattern.Length else 0)
+        (t, cIdx)
+    ) (0, 0) instructions
+    |> fst
