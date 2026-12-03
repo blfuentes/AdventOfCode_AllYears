@@ -2,6 +2,7 @@ using AdventOfCode_2026_CSharp;
 using AdventOfCode_2026_CSharp.day01;
 using AdventOfCode_2026_CSharp.day02;
 using AdventOfCode_2026_CSharp.day03;
+using AdventOfCode_2026_CSharp.day04;
 using BenchmarkDotNet.Running;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -39,6 +40,14 @@ if (Utils.DownloadContent(client, 2026, 2))
 if (Utils.DownloadContent(client, 2026, 3))
 {
     //BenchmarkRunner.Run<Day03>();
-    Console.WriteLine((new Day03(isTest: true)).SolvePart1());
-    Console.WriteLine((new Day03(isTest: true)).SolvePart2());
+    Console.WriteLine((new Day03(isTest: false)).SolvePart1());
+    Console.WriteLine((new Day03(isTest: false)).SolvePart2());
+}
+
+// Day 04
+if (Utils.DownloadContent(client, 2026, 4))
+{
+    //BenchmarkRunner.Run<Day04>();
+    Console.WriteLine((new Day04(isTest: true)).SolvePart1());
+    Console.WriteLine((new Day04(isTest: true)).SolvePart2());
 }
