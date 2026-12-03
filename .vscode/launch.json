@@ -2,6 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Go Debug 2026",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/AdventOfCode_2026_Go",
+      "cwd": "${workspaceFolder}/AdventOfCode_2026_Go"
+    },
+    {
       "name": "Zig Debug",
       "type": "cppvsdbg",
       "request": "launch",
