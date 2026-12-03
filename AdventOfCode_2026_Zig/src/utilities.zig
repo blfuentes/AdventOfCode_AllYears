@@ -25,3 +25,16 @@ pub fn readFileAsLines(init: std.process.Init, path: []const u8) !std.ArrayList(
     }
     return lines;
 }
+
+pub fn readFileAsLine(init: std.process.Init, path: []const u8) ![]u8 {
+    const file = try std.Io.Dir.cwd().openFile(init.io, path, .{});
+    defer file.close(init.io);
+
+    var buffer: [4096]u8 = undefined;
+    var reader = file.readerStreaming(init.io, &buffer);
+
+    return reader.interface.allocRemaining(init.gpa, .unlimited) catch |err| switch (err) {
+        error.ReadFailed => return reader.err.?,
+        else => return err,
+    };
+}
