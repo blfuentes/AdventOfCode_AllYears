@@ -19,8 +19,8 @@ https://adventofcode.com/
 | [2023](#2023-fc)                 | ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💢💫          | (50/50)   |
 | [2024](#2024-fgo)                | ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💢⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💫          | (50/50)   |
 | [2025](#2025-fgorust)            | ⭐⭐⭐⭐⭐⭐⭐⭐⭐💢⭐💫                                    | (24/24)   |
-| [2026](#2026-fcgo)               | ⭐⭐❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️                                    | (4/24)    |
-| Overall                          | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ (96,35%) | (528/548) |
+| [2026](#2026-fcgo)               | ⭐⭐⭐❄️❄️❄️❄️❄️❄️❄️❄️❄️                                    | (6/24)    |
+| Overall                          | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ (96,71%) | (530/548) |
 
 ## Languages by Year
 
@@ -429,13 +429,13 @@ https://adventofcode.com/2025
 
 https://adventofcode.com/2026
 
-⭐⭐❄️❄️❄️❄️❄️❄️❄️❄️❄️❄️ (2/12)
+⭐⭐⭐❄️❄️❄️❄️❄️❄️❄️❄️❄️ (3/12)
 
 | Day                                                                | F#                                                                                                                                   | C#                                                          | Go                                                                                                                 |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | [Day 1](https://adventofcode.com/2026/day/1): Dusty Shed           | ✔️ [F# Part 1](./AdventOfCode_2026_FSharp/day01/day01_part01.fs)<br>✔️ [F# Part 2](./AdventOfCode_2026_FSharp/day01/day01_part02.fs) | ✔️ [C# Part 1/2](./AdventOfCode_2026_CSharp/day01/Day01.cs) | ✔️ [Go Part 1](./AdventOfCode_2026_Go/day01/day01_1.go)<br>✔️ [Go Part 2](./AdventOfCode_2026_Go/day01/day01_2.go) |
 | [Day 2](https://adventofcode.com/2026/day/2): Fulminating Farmland | ✔️ [F# Part 1](./AdventOfCode_2026_FSharp/day02/day02_part01.fs)<br>✔️ [F# Part 2](./AdventOfCode_2026_FSharp/day02/day02_part02.fs) | ✔️ [C# Part 1/2](./AdventOfCode_2026_CSharp/day02/Day02.cs) | ✔️ [Go Part 1](./AdventOfCode_2026_Go/day02/day02_1.go)<br>✔️ [Go Part 2](./AdventOfCode_2026_Go/day02/day02_2.go) |
-| [Day 3](https://adventofcode.com/2026/day/3): ???                  | ❄️ [F# Part 1](./AdventOfCode_2026_FSharp/day03/day03_part01.fs)<br>❄️ [F# Part 2](./AdventOfCode_2026_FSharp/day03/day03_part02.fs) |
+| [Day 3](https://adventofcode.com/2026/day/3): ???                  | ✔️ [F# Part 1](./AdventOfCode_2026_FSharp/day03/day03_part01.fs)<br>✔️ [F# Part 2](./AdventOfCode_2026_FSharp/day03/day03_part02.fs) |
 | [Day 4](https://adventofcode.com/2026/day/4): ???                  | ❄️ [F# Part 1](./AdventOfCode_2026_FSharp/day04/day04_part01.fs)<br>❄️ [F# Part 2](./AdventOfCode_2026_FSharp/day04/day04_part02.fs) |
 | [Day 5](https://adventofcode.com/2026/day/5): ???                  | ❄️ [F# Part 1](./AdventOfCode_2026_FSharp/day05/day05_part01.fs)<br>❄️ [F# Part 2](./AdventOfCode_2026_FSharp/day05/day05_part02.fs) |
 | [Day 6](https://adventofcode.com/2026/day/6): ???                  | ❄️ [F# Part 1](./AdventOfCode_2026_FSharp/day06/day06_part01.fs)<br>❄️ [F# Part 2](./AdventOfCode_2026_FSharp/day06/day06_part02.fs) |
