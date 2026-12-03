@@ -1,22 +1,23 @@
 const std = @import("std");
 const Io = std.Io;
+const day01 = @import("day01/day01.zig");
 
 const AdventOfCode_2026_Zig = @import("AdventOfCode_2026_Zig");
 
+// In order to do I/O operations need an `Io` instance.
+
 pub fn main(init: std.process.Init) !void {
-    // Prints to stderr, unbuffered, ignoring potential errors.
-    std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
+    std.debug.print("Advent of Code 2026 - Zig\n", .{});
 
-    // This is appropriate for anything that lives as long as the process.
-    const arena: std.mem.Allocator = init.arena.allocator();
+    // Day 01
+    var start = Io.Clock.awake.now(init.io);
+    const day01_part1 = day01.part1(init);
+    printResult(1, 1, day01_part1, start.untilNow(init.io, .awake));
 
-    // Accessing command line arguments:
-    const args = try init.minimal.args.toSlice(arena);
-    for (args) |arg| {
-        std.log.info("arg: {s}", .{arg});
-    }
+    start = Io.Clock.awake.now(init.io);
+    const day01_part2 = day01.part2(init);
+    printResult(1, 2, day01_part2, start.untilNow(init.io, .awake));
 
-    // In order to do I/O operations need an `Io` instance.
     const io = init.io;
 
     // Stdout is for the actual output of your application, for example if you
@@ -29,4 +30,16 @@ pub fn main(init: std.process.Init) !void {
     try AdventOfCode_2026_Zig.printAnotherMessage(stdout_writer);
 
     try stdout_writer.flush(); // Don't forget to flush!
+}
+
+fn printResult(day: u8, part: u8, result: i32, duration: Io.Duration) void {
+    const total_micros: u64 = @intCast(duration.toMicroseconds());
+    const minutes = @divTrunc(total_micros, 60_000_000);
+    const seconds = @divTrunc(@mod(total_micros, 60_000_000), 1_000_000);
+    const millis = @divTrunc(@mod(total_micros, 1_000_000), 1_000);
+    const micros = @mod(total_micros, 1_000);
+
+    std.debug.print("Final result day {d:0>2} part {d}: {d} in {d:0>2}:{d:0>2}:{d:0>3}:{d:0>3}\n", .{
+        day, part, result, minutes, seconds, millis, micros,
+    });
 }
