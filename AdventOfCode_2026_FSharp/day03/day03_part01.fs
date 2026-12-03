@@ -30,7 +30,8 @@ let squareMatches(tree:int*int) (d: int) =
 let countTreeSquares() =
     let mutable numOfSquares = 0
     for tree in trees do
-        for d in 1..maxRow do
+        let (row, _) = tree
+        for d in 1..(maxRow-row) do
             let toMatch = squareMatches tree d
             if toMatch |> Seq.forall(fun t -> trees.Contains t) then
                 numOfSquares <- numOfSquares + 1

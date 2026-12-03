@@ -26,22 +26,19 @@ let squareMatches(tree:int*int) (d: int) =
         (row + d, col + d)
     ]
 
-
-
-
 let countTreeSquares() =
     let mutable numOfSquares = 0
     for tree in trees do
         let (row, col) = tree
         // perfect square
-        for d in 1..maxRow do
+        for d in 1..(maxRow-row) do
             let toMatch = squareMatches tree d
             if toMatch |> Seq.forall(fun t -> trees.Contains t) then
                 numOfSquares <- numOfSquares + 1
 
         // rotations
-        for dc in 1..maxCol do
-            for dr in 1..maxRow do
+        for dc in 1..(maxCol-col) do
+            for dr in 1..(maxRow-row) do
                 // up-right
                 let rightUp = (row + dr, col + dc)
                 let (rur, ruc) = rightUp
