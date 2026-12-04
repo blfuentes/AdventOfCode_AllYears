@@ -61,18 +61,21 @@ pub fn part2(init: std.process.Init) i32 {
     }
 
     var result: i32 = 0;
-    const maxRow = lines.items.len;
-    _ = maxRow; // autofix
-    const maxCol = lines.items[0].len;
-    _ = maxCol; // autofix
 
     var trees: std.ArrayList(Coord) = .empty;
     defer trees.deinit(init.gpa);
+
+    var treemap = std.AutoHashMap(Coord, void).init(init.gpa);
+    defer treemap.deinit();
 
     for (lines.items, 0..) |line, row| {
         for (line, 0..) |char, col| {
             if (char == '#') {
                 trees.append(init.gpa, Coord{ .row = @intCast(row), .col = @intCast(col) }) catch {};
+                treemap.put(Coord{ .row = @intCast(row), .col = @intCast(col) }, {}) catch |err| {
+                    std.debug.print("Error inserting into treemap: {s}\n", .{@errorName(err)});
+                    return 0;
+                };
             }
         }
     }
@@ -87,10 +90,10 @@ pub fn part2(init: std.process.Init) i32 {
                 const tree3 = Coord{ .row = tree1.row + dc, .col = tree1.col - dr };
                 const tree4 = Coord{ .row = tree2.row + dc, .col = tree2.col - dr };
 
-                if (contains(trees, tree1) and
-                    contains(trees, tree2) and
-                    contains(trees, tree3) and
-                    contains(trees, tree4))
+                if (treemap.contains(tree1) and
+                    treemap.contains(tree2) and
+                    treemap.contains(tree3) and
+                    treemap.contains(tree4))
                 {
                     result += 1;
                 }
