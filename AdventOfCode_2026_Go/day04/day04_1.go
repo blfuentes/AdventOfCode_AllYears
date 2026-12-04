@@ -11,7 +11,9 @@ func Executepart1() int {
 	var fileName string = "./day04/day04.txt"
 
 	if fileContent, err := utilities.ReadFileAsLines(fileName); err == nil {
-		return len(fileContent)
+		for _, line := range fileContent {
+			result += MinimumRequired(line)
+		}
 	}
 	
 	return result
