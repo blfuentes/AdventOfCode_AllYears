@@ -1,5 +1,8 @@
 const std = @import("std");
 const Io = std.Io;
+
+const utils = @import("utilities.zig");
+
 const day01 = @import("day01/day01.zig");
 const day02 = @import("day02/day02.zig");
 const day03 = @import("day03/day03.zig");
@@ -15,40 +18,41 @@ pub fn main(init: std.process.Init) !void {
     std.debug.print("Advent of Code 2026 - Zig\n", .{});
 
     // Day 01
-    var start = Io.Clock.awake.now(io);
-    const day01_part1 = day01.part1(init);
-    printResult(1, 1, day01_part1, start.untilNow(io, .awake));
+    try utils.downloadContent(init, 2026, 1);
+    // var start = Io.Clock.awake.now(io);
+    // const day01_part1 = day01.part1(init);
+    // printResult(1, 1, day01_part1, start.untilNow(io, .awake));
 
-    start = Io.Clock.awake.now(io);
-    const day01_part2 = day01.part2(init);
-    printResult(1, 2, day01_part2, start.untilNow(io, .awake));
+    // start = Io.Clock.awake.now(io);
+    // const day01_part2 = day01.part2(init);
+    // printResult(1, 2, day01_part2, start.untilNow(io, .awake));
 
-    // Day 02
-    start = Io.Clock.awake.now(io);
-    const day02_part1 = day02.part1(init);
-    printResult(2, 1, day02_part1, start.untilNow(io, .awake));
+    // // Day 02
+    // start = Io.Clock.awake.now(io);
+    // const day02_part1 = day02.part1(init);
+    // printResult(2, 1, day02_part1, start.untilNow(io, .awake));
 
-    start = Io.Clock.awake.now(io);
-    const day02_part2 = day02.part2(init);
-    printResult(2, 2, day02_part2, start.untilNow(io, .awake));
+    // start = Io.Clock.awake.now(io);
+    // const day02_part2 = day02.part2(init);
+    // printResult(2, 2, day02_part2, start.untilNow(io, .awake));
 
-    // Day 03
-    start = Io.Clock.awake.now(io);
-    const day03_part1 = day03.part1(init);
-    printResult(3, 1, day03_part1, start.untilNow(io, .awake));
+    // // Day 03
+    // start = Io.Clock.awake.now(io);
+    // const day03_part1 = day03.part1(init);
+    // printResult(3, 1, day03_part1, start.untilNow(io, .awake));
 
-    start = Io.Clock.awake.now(io);
-    const day03_part2 = day03.part2(init);
-    printResult(3, 2, day03_part2, start.untilNow(io, .awake));
+    // start = Io.Clock.awake.now(io);
+    // const day03_part2 = day03.part2(init);
+    // printResult(3, 2, day03_part2, start.untilNow(io, .awake));
 
-    // Day 04
-    start = Io.Clock.awake.now(io);
-    const day04_part1 = day04.part1(init);
-    printResult(4, 1, day04_part1, start.untilNow(io, .awake));
+    // // Day 04
+    // start = Io.Clock.awake.now(io);
+    // const day04_part1 = day04.part1(init);
+    // printResult(4, 1, day04_part1, start.untilNow(io, .awake));
 
-    start = Io.Clock.awake.now(io);
-    const day04_part2 = day04.part2(init);
-    printResult(4, 2, day04_part2, start.untilNow(io, .awake));
+    // start = Io.Clock.awake.now(io);
+    // const day04_part2 = day04.part2(init);
+    // printResult(4, 2, day04_part2, start.untilNow(io, .awake));
 
     // Stdout is for the actual output of your application, for example if you
     // are implementing gzip, then only the compressed bytes should be sent to
