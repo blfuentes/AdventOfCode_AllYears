@@ -23,7 +23,6 @@ let parseContent(input: string) =
         | v when v.StartsWith('/') ->
             Button.DivA(v[1])
         | v when v.Contains("->") ->
-            let parts = v.Split("->")
             Button.RAB(v[0], v[v.Length - 1])
         | "oct" -> Button.Oct
         | "bksp" -> Button.Bksp
@@ -31,14 +30,8 @@ let parseContent(input: string) =
         | _ -> failwith "invalid button"
     )
 
-let stringOfChars chars =
-    chars |> List.toArray |> System.String
-
 let valueOf c =
     int c - int '0'
-
-let toOctal (n: int) =
-    System.Convert.ToString(n, 8)
 
 let maxValue = 9999
 
