@@ -57,6 +57,6 @@ if (Utils.DownloadContent(client, 2026, 4))
 if (Utils.DownloadContent(client, 2026, 5))
 {
     //BenchmarkRunner.Run<Day05>();
-    Console.WriteLine((new Day05(isTest: true)).SolvePart1());
-    Console.WriteLine((new Day05(isTest: true)).SolvePart2());
+    Console.WriteLine((new Day05(isTest: false)).SolvePart1());
+    Console.WriteLine((new Day05(isTest: false)).SolvePart2());
 }
