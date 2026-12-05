@@ -40,70 +40,42 @@ let valueOf c =
 let toOctal (n: int) =
     System.Convert.ToString(n, 8)
 
-let push (button: Button) (state: char list) =
+let replaceDigit (v: int) (y: int) (n: int) =
+    if n = 0 then (if v = 0 then y else 0)
+    else
+        let rec go n mult acc =
+            if n = 0 then acc
+            else
+                let d = n % 10
+                go (n / 10) (mult * 10) (acc + (if d = v then y else d) * mult)
+        go n 1 0
+
+let toOctalValue (n: int) =
+    let rec go n mult acc =
+        if n = 0 then acc else go (n / 8) (mult * 10) (acc + (n % 8) * mult)
+    go n 1 0
+
+let push (button: Button) (n: int) =
     match button with
-    | A v ->
-        if state = ['0'] then
-            [v]
-        else
-            state @ [v]
-    | MulA v ->
-        let stateValue = int(stringOfChars state)
-        (stateValue * (valueOf v)).ToString() |> List.ofSeq
-    | DivA v ->
-        let stateValue = int(stringOfChars state)
-        (stateValue / (valueOf v)).ToString() |> List.ofSeq
-    | RAB (v, y) ->
-        state |> List.map(fun a -> if a = v then y else a)
-    | Oct ->
-        let stateValue = int(stringOfChars state)
-        (toOctal stateValue) |> List.ofSeq
-    | Bksp ->
-        match state with
-        | [] -> state
-        | x when x.Length = 1 -> ['0']
-        | x -> x |> List.take(List.length x - 1)
+    | A v -> n * 10 + valueOf v
+    | MulA v -> n * valueOf v
+    | DivA v -> n / valueOf v
+    | RAB (v, y) -> replaceDigit (valueOf v) (valueOf y) n
+    | Oct -> toOctalValue n
+    | Bksp -> n / 10
 
 let sumCombinations (buttons: Button seq) =
-    let mutable sum = 0
-    let mutable initialState = ['0']
-
-    let combinations = HashSet<Button list>()
-    let mutable depth = 3
-
-    let rec buildCombinations (start: Button list list) (current: Button list list) (depth: int) =
-        match depth with
-        | 3 -> current
-        | n ->
-            let newStart =
-                [for button in buttons do
-                    if start.IsEmpty then
-                        yield [button]
-                    else
-                        for buildfrom in start do
-                            yield buildfrom @ [button]
-                ]
-            buildCombinations newStart (current @ newStart) (depth + 1)                  
-
-    let combs = buildCombinations [] [] 0
-    for c in combs do
-        combinations.Add(c) |> ignore
-    
-
-    let rec pushButtons (pbuttons: Button list) (state: char list) =
-        match pbuttons with
-        | [] -> state
-        | b :: rest ->
-            let newState = push b state
-            pushButtons rest newState
-
-    let values = HashSet<int>()
-
-    for comb in combinations do
-        let finalState = int(stringOfChars (pushButtons comb ['0']))
-        values.Add(finalState) |> ignore
-
-    values |> Seq.sum
+    let buttons = Seq.toArray buttons
+    let reached = HashSet<int>([0])
+    let mutable frontier = [| 0 |]
+    for _ in 1 .. 3 do
+        let next = HashSet<int>()
+        for n in frontier do
+            for b in buttons do
+                next.Add(push b n) |> ignore
+        reached.UnionWith next
+        frontier <- Seq.toArray next
+    reached |> Seq.sum
 
 let execute() =
     //let path = "day05/test_input_05.txt"
