@@ -69,12 +69,12 @@ let main argv =
     let (resultday05Part2, time05_2) = Utilities.duration day05_part02.execute
     printfn "Final result Day 05 part 2: %A in %s" resultday05Part2 (Utilities.ms time05_2)
 
-    //// DAY 06
-    //getInput 2026 6
-    //let (resultday06Part1, time06_1) = Utilities.duration day06_part01.execute
-    //printfn "Final result Day 06 part 1: %A in %s" resultday06Part1 (Utilities.ms time06_1)
-    //let (resultday06Part2, time06_2) = Utilities.duration day06_part02.execute
-    //printfn "Final result Day 06 part 2: %A in %s" resultday06Part2 (Utilities.ms time06_2)
+    // DAY 06
+    getInput 2026 6
+    let (resultday06Part1, time06_1) = Utilities.duration day06_part01.execute
+    printfn "Final result Day 06 part 1: %A in %s" resultday06Part1 (Utilities.ms time06_1)
+    let (resultday06Part2, time06_2) = Utilities.duration day06_part02.execute
+    printfn "Final result Day 06 part 2: %A in %s" resultday06Part2 (Utilities.ms time06_2)
 
     //// DAY 07
     //getInput 2026 7
