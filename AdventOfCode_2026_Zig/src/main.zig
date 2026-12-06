@@ -8,6 +8,7 @@ const day02 = @import("day02/day02.zig");
 const day03 = @import("day03/day03.zig");
 const day04 = @import("day04/day04.zig");
 const day05 = @import("day05/day05.zig");
+const day06 = @import("day06/day06.zig");
 
 const AdventOfCode_2026_Zig = @import("AdventOfCode_2026_Zig");
 
@@ -67,6 +68,16 @@ pub fn main(init: std.process.Init) !void {
     start = Io.Clock.awake.now(io);
     const day05_part2 = try day05.part2(init);
     printResult(5, 2, day05_part2, start.untilNow(io, .awake));
+
+    // Day 06
+    utils.assureContent(init, 2026, 6);
+    start = Io.Clock.awake.now(io);
+    const day06_part1 = try day06.part1(init);
+    printResult(6, 1, day06_part1, start.untilNow(io, .awake));
+
+    start = Io.Clock.awake.now(io);
+    const day06_part2 = try day06.part2(init);
+    printResult(6, 2, day06_part2, start.untilNow(io, .awake));
 
     // Stdout is for the actual output of your application, for example if you
     // are implementing gzip, then only the compressed bytes should be sent to

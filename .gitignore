@@ -21,3 +21,4 @@ x64
 *.rc
 __pycache__
 .zig-cache
+zig-pkg
