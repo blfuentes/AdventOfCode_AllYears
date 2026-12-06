@@ -19,8 +19,8 @@ https://adventofcode.com/
 | [2023](#2023-fc)                 | ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💢💫          | (50/50)   |
 | [2024](#2024-fgo)                | ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💢⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐💫          | (50/50)   |
 | [2025](#2025-fgorust)            | ⭐⭐⭐⭐⭐⭐⭐⭐⭐💢⭐💫                                    | (24/24)   |
-| [2026](#2026-fcgozig)            | ⭐⭐⭐⭐⭐❄️❄️❄️❄️❄️❄️❄️                                    | (10/24)   |
-| Overall                          | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ (97,44%) | (534/548) |
+| [2026](#2026-fcgozig)            | ⭐⭐⭐⭐⭐⭐❄️❄️❄️❄️❄️❄️                                    | (12/24)   |
+| Overall                          | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ (97,81%) | (536/548) |
 
 ## Languages by Year
 
@@ -430,7 +430,7 @@ https://adventofcode.com/2025
 
 https://adventofcode.com/2026
 
-⭐⭐⭐⭐⭐❄️❄️❄️❄️❄️❄️❄️ (5/12)
+⭐⭐⭐⭐⭐⭐❄️❄️❄️❄️❄️❄️ (6/12)
 
 | Day                                                                | F#                                                                                                                                   | C#                                                          | Go                                                                                                                 | Zig                                                            |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -439,7 +439,7 @@ https://adventofcode.com/2026
 | [Day 3](https://adventofcode.com/2026/day/3): Foggy Forest         | ✔️ [F# Part 1](./AdventOfCode_2026_FSharp/day03/day03_part01.fs)<br>✔️ [F# Part 2](./AdventOfCode_2026_FSharp/day03/day03_part02.fs) | ✔️ [C# Part 1/2](./AdventOfCode_2026_CSharp/day03/Day03.cs) | ✔️ [Go Part 1](./AdventOfCode_2026_Go/day03/day03_1.go)<br>✔️ [Go Part 2](./AdventOfCode_2026_Go/day03/day03_2.go) | ✔️ [Zig Part 1/2](./AdventOfCode_2026_Zig/src/day03/day03.zig) |
 | [Day 4](https://adventofcode.com/2026/day/4): Perilous Pier        | ✔️ [F# Part 1](./AdventOfCode_2026_FSharp/day04/day04_part01.fs)<br>✔️ [F# Part 2](./AdventOfCode_2026_FSharp/day04/day04_part02.fs) | ✔️ [C# Part 1/2](./AdventOfCode_2026_CSharp/day04/Day04.cs) | ✔️ [Go Part 1](./AdventOfCode_2026_Go/day04/day04_1.go)<br>✔️ [Go Part 2](./AdventOfCode_2026_Go/day04/day04_2.go) | ✔️ [Zig Part 1/2](./AdventOfCode_2026_Zig/src/day04/day04.zig) |
 | [Day 5](https://adventofcode.com/2026/day/5): Rhythmic Factory     | ✔️ [F# Part 1](./AdventOfCode_2026_FSharp/day05/day05_part01.fs)<br>✔️ [F# Part 2](./AdventOfCode_2026_FSharp/day05/day05_part02.fs) | ✔️ [C# Part 1/2](./AdventOfCode_2026_CSharp/day05/Day05.cs) | ✔️ [Go Part 1](./AdventOfCode_2026_Go/day05/day05_1.go)<br>✔️ [Go Part 2](./AdventOfCode_2026_Go/day05/day05_2.go) | ✔️ [Zig Part 1/2](./AdventOfCode_2026_Zig/src/day05/day05.zig) |
-| [Day 6](https://adventofcode.com/2026/day/6): ???                  | ❄️ [F# Part 1](./AdventOfCode_2026_FSharp/day06/day06_part01.fs)<br>❄️ [F# Part 2](./AdventOfCode_2026_FSharp/day06/day06_part02.fs) |
+| [Day 6](https://adventofcode.com/2026/day/6): Obscured Airfield    | ✔️ [F# Part 1](./AdventOfCode_2026_FSharp/day06/day06_part01.fs)<br>✔️ [F# Part 2](./AdventOfCode_2026_FSharp/day06/day06_part02.fs) |
 | [Day 7](https://adventofcode.com/2026/day/7): ???                  | ❄️ [F# Part 1](./AdventOfCode_2026_FSharp/day07/day07_part01.fs)<br>❄️ [F# Part 2](./AdventOfCode_2026_FSharp/day07/day07_part02.fs) |
 | [Day 8](https://adventofcode.com/2026/day/8): ???                  | ❄️ [F# Part 1](./AdventOfCode_2026_FSharp/day08/day08_part01.fs)<br>❄️ [F# Part 2](./AdventOfCode_2026_FSharp/day08/day08_part02.fs) |
 | [Day 9](https://adventofcode.com/2026/day/9): ???                  | ❄️ [F# Part 1](./AdventOfCode_2026_FSharp/day09/day09_part01.fs)<br>❄️ [F# Part 2](./AdventOfCode_2026_FSharp/day09/day09_part02.fs) |
