@@ -83,10 +83,10 @@ const Button = union(enum) {
     bkspButton: BkspButton,
 };
 
-fn parseContent(init: std.process.Init) []const u8 {
+fn parseContent(init: std.process.Init) ![]const u8 {
     const line = utilities.readFileAsLine(init, path) catch |err| {
         print("cannot parse file {s} - {s}\n", .{ path, @errorName(err) });
-        return "";
+        return utilities.CustomErrors.CannotParseFile;
     };
     return line;
 }
@@ -122,9 +122,9 @@ fn explore(allocator: std.mem.Allocator, buttons: []const Button, maxDepth: ?usi
     return sum;
 }
 
-pub fn part1(init: std.process.Init) i32 {
+pub fn part1(init: std.process.Init) !i32 {
     const allocator = init.gpa;
-    const line = parseContent(init);
+    const line = try parseContent(init);
     defer allocator.free(line);
 
     var buttons = std.mem.splitScalar(u8, line, ' ');
@@ -158,9 +158,9 @@ pub fn part1(init: std.process.Init) i32 {
     return explore(allocator, microwave.items, 3, std.math.maxInt(i32));
 }
 
-pub fn part2(init: std.process.Init) i32 {
+pub fn part2(init: std.process.Init) !i32 {
     const allocator = init.gpa;
-    const line = parseContent(init);
+    const line = try parseContent(init);
     defer allocator.free(line);
 
     var buttons = std.mem.splitScalar(u8, line, ' ');

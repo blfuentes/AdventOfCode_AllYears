@@ -16,16 +16,16 @@ fn ascSort(_: void, a: u8, b: u8) bool {
     return posA < posB;
 }
 
-fn parseContent(init: std.process.Init) []u8 {
+fn parseContent(init: std.process.Init) ![]u8 {
     const line = utilities.readFileAsLine(init, path) catch |err| {
         print("cannot parse file {s} - {s}\n", .{ path, @errorName(err) });
-        return "";
+        return utilities.CustomErrors.CannotParseFile;
     };
     return line;
 }
 
-pub fn part1(init: std.process.Init) i32 {
-    const instructions = parseContent(init);
+pub fn part1(init: std.process.Init) !i32 {
+    const instructions = try parseContent(init);
     defer init.gpa.free(instructions);
 
     var traveling: i32 = 0;
@@ -47,8 +47,8 @@ pub fn part1(init: std.process.Init) i32 {
     return traveling;
 }
 
-pub fn part2(init: std.process.Init) i32 {
-    const instructions = parseContent(init);
+pub fn part2(init: std.process.Init) !i32 {
+    const instructions = try parseContent(init);
     defer init.gpa.free(instructions);
 
     var traveling: i32 = 0;

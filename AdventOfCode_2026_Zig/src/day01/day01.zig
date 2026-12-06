@@ -16,16 +16,16 @@ fn desSort(_: void, a: Entry, b: Entry) bool {
     return a.count > b.count;
 }
 
-fn parseContent(init: std.process.Init) std.ArrayList([]const u8) {
+fn parseContent(init: std.process.Init) !std.ArrayList([]const u8) {
     const lines = utilities.readFileAsLines(init, path) catch |err| {
         print("cannot parse file {s} - {s}\n", .{ path, @errorName(err) });
-        return std.ArrayList([]const u8).empty;
+        return utilities.CustomErrors.CannotParseFile;
     };
     return lines;
 }
 
-pub fn part1(init: std.process.Init) i32 {
-    var lines = parseContent(init);
+pub fn part1(init: std.process.Init) !i32 {
+    var lines = try parseContent(init);
     defer {
         for (lines.items) |line| init.gpa.free(line);
         lines.deinit(init.gpa);
@@ -35,7 +35,10 @@ pub fn part1(init: std.process.Init) i32 {
     defer map.deinit();
 
     for (lines.items) |line| {
-        const v = std.fmt.parseInt(i32, line, 10) catch unreachable;
+        const v = std.fmt.parseInt(i32, line, 10) catch |err| {
+            print("cannot parse line {s} - {s}\n", .{ line, @errorName(err) });
+            return utilities.CustomErrors.CannotParseFile;
+        };
         const entry = map.getOrPutValue(v, 0) catch unreachable;
         entry.value_ptr.* += 1;
     }
@@ -47,7 +50,7 @@ pub fn part1(init: std.process.Init) i32 {
     while (iterator.next()) |item| {
         entries.append(init.gpa, .{ .key = item.key_ptr.*, .count = item.value_ptr.* }) catch |err| {
             print("cannot build sort list: {s}\n", .{@errorName(err)});
-            return 0;
+            return utilities.CustomErrors.CannotBuildSortList;
         };
     }
     std.sort.pdq(Entry, entries.items, {}, desSort);
@@ -60,8 +63,8 @@ pub fn part1(init: std.process.Init) i32 {
     return result;
 }
 
-pub fn part2(init: std.process.Init) i32 {
-    var lines = parseContent(init);
+pub fn part2(init: std.process.Init) !i32 {
+    var lines = try parseContent(init);
     defer {
         for (lines.items) |line| init.gpa.free(line);
         lines.deinit(init.gpa);
@@ -71,7 +74,10 @@ pub fn part2(init: std.process.Init) i32 {
     defer map.deinit();
 
     for (lines.items) |line| {
-        const v = std.fmt.parseInt(i32, line, 10) catch unreachable;
+        const v = std.fmt.parseInt(i32, line, 10) catch |err| {
+            print("cannot parse line {s} - {s}\n", .{ line, @errorName(err) });
+            return utilities.CustomErrors.CannotParseFile;
+        };
         const entry = map.getOrPutValue(v, 0) catch unreachable;
         entry.value_ptr.* += 1;
     }
@@ -83,7 +89,7 @@ pub fn part2(init: std.process.Init) i32 {
     while (iterator.next()) |item| {
         entries.append(init.gpa, .{ .key = item.key_ptr.*, .count = item.value_ptr.* }) catch |err| {
             print("cannot build sort list: {s}\n", .{@errorName(err)});
-            return 0;
+            return utilities.CustomErrors.CannotBuildSortList;
         };
     }
     std.sort.pdq(Entry, entries.items, {}, ascSort);

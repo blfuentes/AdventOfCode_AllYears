@@ -16,16 +16,16 @@ fn contains(trees: std.ArrayList(Coord), target: Coord) bool {
     return false;
 }
 
-fn parseContent(init: std.process.Init) std.ArrayList([]const u8) {
+fn parseContent(init: std.process.Init) !std.ArrayList([]const u8) {
     const lines = utilities.readFileAsLines(init, path) catch |err| {
         print("cannot parse file {s} - {s}\n", .{ path, @errorName(err) });
-        return std.ArrayList([]const u8).empty;
+        return utilities.CustomErrors.CannotParseFile;
     };
     return lines;
 }
 
-pub fn part1(init: std.process.Init) i32 {
-    var lines = parseContent(init);
+pub fn part1(init: std.process.Init) !i32 {
+    var lines = try parseContent(init);
     defer {
         for (lines.items) |line| init.gpa.free(line);
         lines.deinit(init.gpa);
@@ -53,8 +53,8 @@ pub fn part1(init: std.process.Init) i32 {
     return result;
 }
 
-pub fn part2(init: std.process.Init) i32 {
-    var lines = parseContent(init);
+pub fn part2(init: std.process.Init) !i32 {
+    var lines = try parseContent(init);
     defer {
         for (lines.items) |line| init.gpa.free(line);
         lines.deinit(init.gpa);
@@ -74,7 +74,7 @@ pub fn part2(init: std.process.Init) i32 {
                 trees.append(init.gpa, Coord{ .row = @intCast(row), .col = @intCast(col) }) catch {};
                 treemap.put(Coord{ .row = @intCast(row), .col = @intCast(col) }, {}) catch |err| {
                     std.debug.print("Error inserting into treemap: {s}\n", .{@errorName(err)});
-                    return 0;
+                    return utilities.CustomErrors.CannotInsertIntoTreemap;
                 };
             }
         }

@@ -6,30 +6,30 @@ const print = std.debug.print;
 // const path = "src/day04/test_input_04.txt";
 const path = "src/day04/day04.txt";
 
-fn parseContent(init: std.process.Init) std.ArrayList([]const u8) {
+fn parseContent(init: std.process.Init) !std.ArrayList([]const u8) {
     const lines = utilities.readFileAsLines(init, path) catch |err| {
         print("cannot parse file {s} - {s}\n", .{ path, @errorName(err) });
-        return std.ArrayList([]const u8).empty;
+        return utilities.CustomErrors.CannotParseFile;
     };
     return lines;
 }
 
-fn fetchContent(init: std.process.Init) []const u8 {
+fn fetchContent(init: std.process.Init) ![]const u8 {
     const line = utilities.readFileAsLine(init, path) catch |err| {
         print("cannot parse file {s} - {s}\n", .{ path, @errorName(err) });
-        return "";
+        return utilities.CustomErrors.CannotParseFile;
     };
     return line;
 }
 
-fn miniumRequired(init: std.process.Init, input: []const u8) i32 {
+fn miniumRequired(init: std.process.Init, input: []const u8) !i32 {
     var min: usize = 1;
     var found = false;
 
     while (!found) {
         const to_check = init.gpa.alloc(u8, input.len) catch |err| {
             print("cannot allocate array: {s}\n", .{@errorName(err)});
-            return 0;
+            return utilities.CustomErrors.CannotBuildSortList;
         };
         @memset(to_check, 0);
         defer init.gpa.free(to_check);
@@ -53,8 +53,8 @@ fn miniumRequired(init: std.process.Init, input: []const u8) i32 {
     return @intCast(min);
 }
 
-pub fn part1(init: std.process.Init) i32 {
-    var lines = parseContent(init);
+pub fn part1(init: std.process.Init) !i32 {
+    var lines = try parseContent(init);
     defer {
         for (lines.items) |line| init.gpa.free(line);
         lines.deinit(init.gpa);
@@ -63,19 +63,19 @@ pub fn part1(init: std.process.Init) i32 {
     var result: i32 = 0;
 
     for (lines.items) |line| {
-        result += miniumRequired(init, line);
+        result += try miniumRequired(init, line);
     }
 
     return result;
 }
 
-pub fn part2(init: std.process.Init) i32 {
-    const content = fetchContent(init);
+pub fn part2(init: std.process.Init) !i32 {
+    const content = try fetchContent(init);
     defer init.gpa.free(content);
 
     const cleaned = init.gpa.alloc(u8, content.len) catch |err| {
         print("cannot clean content {s}\n", .{@errorName(err)});
-        return 0;
+        return utilities.CustomErrors.CannotParseFile;
     };
     defer init.gpa.free(cleaned);
 
@@ -87,5 +87,5 @@ pub fn part2(init: std.process.Init) i32 {
         }
     }
 
-    return miniumRequired(init, cleaned[0..len]);
+    return try miniumRequired(init, cleaned[0..len]);
 }

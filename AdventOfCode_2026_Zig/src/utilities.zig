@@ -6,6 +6,8 @@ const httpClient = std.http.Client.fetch;
 
 const UtilitiesError = error{ FileNotFound, EmptyFile, AccessDenied, SessionNotAvailable, FileContentNotAvailable };
 
+pub const CustomErrors = error{ CannotParseFile, CannotBuildSortList, CannotInsertIntoTreemap };
+
 fn fetchContent(init: std.process.Init, session_key: []const u8, year: u32, day: u32) ![]const u8 {
     const allocator = init.gpa;
 
@@ -33,7 +35,7 @@ fn fetchContent(init: std.process.Init, session_key: []const u8, year: u32, day:
         return fetch_error;
     };
     if (result.status != .ok) {
-        print("Fetch content: server returned HTTP {d}.\n", .{@intFromEnum(result.status)});
+        print("Fetch content: server returned HTTP {d}.\n", .{@backingInt(result.status)});
         return UtilitiesError.FileContentNotAvailable;
     }
     return try body.toOwnedSlice();

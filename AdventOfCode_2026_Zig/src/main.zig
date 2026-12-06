@@ -21,51 +21,51 @@ pub fn main(init: std.process.Init) !void {
     // Day 01
     utils.assureContent(init, 2026, 1);
     var start = Io.Clock.awake.now(io);
-    const day01_part1 = day01.part1(init);
+    const day01_part1 = try day01.part1(init);
     printResult(1, 1, day01_part1, start.untilNow(io, .awake));
 
     start = Io.Clock.awake.now(io);
-    const day01_part2 = day01.part2(init);
+    const day01_part2 = try day01.part2(init);
     printResult(1, 2, day01_part2, start.untilNow(io, .awake));
 
     // Day 02
     utils.assureContent(init, 2026, 2);
     start = Io.Clock.awake.now(io);
-    const day02_part1 = day02.part1(init);
+    const day02_part1 = try day02.part1(init);
     printResult(2, 1, day02_part1, start.untilNow(io, .awake));
 
     start = Io.Clock.awake.now(io);
-    const day02_part2 = day02.part2(init);
+    const day02_part2 = try day02.part2(init);
     printResult(2, 2, day02_part2, start.untilNow(io, .awake));
 
     // Day 03
     utils.assureContent(init, 2026, 3);
     start = Io.Clock.awake.now(io);
-    const day03_part1 = day03.part1(init);
+    const day03_part1 = try day03.part1(init);
     printResult(3, 1, day03_part1, start.untilNow(io, .awake));
 
     start = Io.Clock.awake.now(io);
-    const day03_part2 = day03.part2(init);
+    const day03_part2 = try day03.part2(init);
     printResult(3, 2, day03_part2, start.untilNow(io, .awake));
 
     // Day 04
     utils.assureContent(init, 2026, 4);
     start = Io.Clock.awake.now(io);
-    const day04_part1 = day04.part1(init);
+    const day04_part1 = try day04.part1(init);
     printResult(4, 1, day04_part1, start.untilNow(io, .awake));
 
     start = Io.Clock.awake.now(io);
-    const day04_part2 = day04.part2(init);
+    const day04_part2 = try day04.part2(init);
     printResult(4, 2, day04_part2, start.untilNow(io, .awake));
 
     // Day 05
     utils.assureContent(init, 2026, 5);
     start = Io.Clock.awake.now(io);
-    const day05_part1 = day05.part1(init);
+    const day05_part1 = try day05.part1(init);
     printResult(5, 1, day05_part1, start.untilNow(io, .awake));
 
     start = Io.Clock.awake.now(io);
-    const day05_part2 = day05.part2(init);
+    const day05_part2 = try day05.part2(init);
     printResult(5, 2, day05_part2, start.untilNow(io, .awake));
 
     // Stdout is for the actual output of your application, for example if you
