@@ -71,4 +71,8 @@
     <ProjectReference Include="..\AdventOfCode_Utilities_FSharp\AdventOfCode_Utilities_FSharp.fsproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Z3" />
+  </ItemGroup>
+
 </Project>
