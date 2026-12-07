@@ -6,8 +6,8 @@ const utilities = @import("../utilities.zig");
 
 const print = std.debug.print;
 
-const path = "src/day06/test_input_06.txt";
-// const path = "src/day06/day06.txt";
+// const path = "src/day06/test_input_06.txt";
+const path = "src/day06/day06.txt";
 
 fn addValue(map: *std.AutoHashMap(i32, std.ArrayList(i32)), allocator: std.mem.Allocator, key: i32, value: ?i32) !void {
     const gop = try map.getOrPut(key);
@@ -34,13 +34,11 @@ fn buildConnections(init: std.process.Init, lines: std.ArrayList([]const u8)) !s
 
     // hashmap
     var connections = std.AutoHashMap(i32, std.ArrayList(i32)).init(allocator);
-    // defer {
-    //     var it = connections.valueIterator();
-    //     while (it.next()) |list| {
-    //         list.deinit(allocator);
-    //     }
-    //     // connections.deinit(); // do not deinit here, return it instead
-    // }
+    errdefer {
+        var it = connections.valueIterator();
+        while (it.next()) |list| list.deinit(allocator);
+        connections.deinit();
+    }
 
     // regex
     var regex = try Regex.compile(allocator, "\\d+");
@@ -48,18 +46,18 @@ fn buildConnections(init: std.process.Init, lines: std.ArrayList([]const u8)) !s
 
     for (lines.items) |line| {
         const matches = try regex.findAll(allocator, line);
+        defer {
+            for (matches) |*match| match.deinit(allocator);
+            allocator.free(matches);
+        }
 
         var key: i32 = 0;
-        for (matches, 0..) |*m, i| {
-            var mut_m = m;
-            mut_m.deinit(allocator);
-            const id: i32 = try std.fmt.parseInt(i32, mut_m.slice, 10);
+        for (matches, 0..) |m, i| {
+            const id: i32 = try std.fmt.parseInt(i32, m.slice, 10);
 
             if (i == 0) {
                 key = id;
                 if (connections.get(key) == null) {
-                    // const conns = std.ArrayList(i32).init(allocator);
-                    // defer conns.deinit(allocator);
                     try addValue(&connections, allocator, key, null);
                 }
             } else {
@@ -67,43 +65,39 @@ fn buildConnections(init: std.process.Init, lines: std.ArrayList([]const u8)) !s
                 try addValue(&connections, allocator, id, key);
             }
         }
-        allocator.free(matches);
     }
     return connections;
 }
 
 const Node = struct { id: i32, distance: i32 };
 
-fn sumDistances(init: std.process.Init, connections: std.AutoHashMap(i32, std.ArrayList(i32)), start: i32) !i32 {
-    const io = init.io;
-    const allocator = init.gpa;
+fn sumDistances(allocator: std.mem.Allocator, connections: std.AutoHashMap(i32, std.ArrayList(i32)), start: i32, min: i32, visited: []bool, queue: *std.ArrayList(Node)) !i32 {
     var total_distance: i32 = 0;
 
-    var visited = std.AutoHashMap(i32, void).init(allocator);
-    visited.deinit();
+    @memset(visited, false);
+    queue.clearRetainingCapacity();
+    try queue.append(allocator, Node{ .id = start, .distance = 0 });
+    visited[@intCast(start)] = true;
 
-    var queue_buffer: [4096]Node = undefined;
-    // defer allocator.free(queue_buffer);
+    var front: usize = 0;
+    while (front < queue.items.len and min > total_distance) {
+        const current = queue.items[front];
+        front += 1;
 
-    var toCheck = std.Io.Queue(Node).init(&queue_buffer);
-    var current: Node = Node{ .id = start, .distance = 0 };
-    try toCheck.putOne(io, current);
-
-    while (toCheck.capacity() > 0) {
-        current = try toCheck.getOne(io);
         total_distance += current.distance;
-        try visited.put(current.id, {});
-        const conns: std.ArrayList(i32) = connections.get(current.id).?;
+
+        const conns = connections.get(current.id).?;
         for (conns.items) |c| {
-            if (visited.get(c) == null) {
-                current = Node{ .id = c, .distance = current.distance + 1 };
-                try visited.put(c, {});
-                try toCheck.putOne(io, current);
+            const index: usize = @intCast(c);
+            if (!visited[index]) {
+                visited[index] = true;
+                try queue.append(allocator, .{
+                    .id = c,
+                    .distance = current.distance + 1,
+                });
             }
         }
     }
-
-    // toCheck.
 
     return total_distance;
 }
@@ -115,18 +109,39 @@ pub fn part1(init: std.process.Init) !i32 {
         lines.deinit(init.gpa);
     }
 
-    const connections = try buildConnections(init, lines);
+    var connections = try buildConnections(init, lines);
     defer {
         var it = connections.valueIterator();
         while (it.next()) |list| {
             list.deinit(init.gpa);
         }
-        // connections.deinit();
+        connections.deinit();
     }
 
-    const distance = try sumDistances(init, connections, 6);
+    var centerPoint: i32 = -1;
+    var minDistance: i32 = std.math.maxInt(i32);
 
-    return distance;
+    var maxId: usize = 0;
+    var it = connections.keyIterator();
+    while (it.next()) |n| {
+        maxId = @max(maxId, @as(usize, @intCast(n.*)));
+    }
+    const visited = try init.gpa.alloc(bool, maxId + 1);
+    defer init.gpa.free(visited);
+    var queue: std.ArrayList(Node) = .empty;
+    defer queue.deinit(init.gpa);
+
+    it = connections.keyIterator();
+    while (it.next()) |n| {
+        const key = n.*;
+        const distance = try sumDistances(init.gpa, connections, key, minDistance, visited, &queue);
+        if (distance < minDistance) {
+            minDistance = distance;
+            centerPoint = key;
+        }
+    }
+
+    return centerPoint;
 }
 
 pub fn part2(init: std.process.Init) !i32 {
