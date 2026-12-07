@@ -9,6 +9,7 @@ const day03 = @import("day03/day03.zig");
 const day04 = @import("day04/day04.zig");
 const day05 = @import("day05/day05.zig");
 const day06 = @import("day06/day06.zig");
+const day07 = @import("day07/day07.zig");
 
 const AdventOfCode_2026_Zig = @import("AdventOfCode_2026_Zig");
 
@@ -79,6 +80,17 @@ pub fn main(init: std.process.Init) !void {
     const day06_part2 = try day06.part2(init);
     printResult(6, 2, day06_part2, start.untilNow(io, .awake));
 
+    // Day 07
+    utils.assureContent(init, 2026, 7);
+    start = Io.Clock.awake.now(io);
+    const day07_part1 = try day07.part1(init);
+    defer init.gpa.free(day07_part1);
+    printStringResult(7, 1, day07_part1, start.untilNow(io, .awake));
+
+    start = Io.Clock.awake.now(io);
+    const day07_part2 = try day07.part2(init);
+    printResult(7, 2, day07_part2, start.untilNow(io, .awake));
+
     // Stdout is for the actual output of your application, for example if you
     // are implementing gzip, then only the compressed bytes should be sent to
     // stdout, not any debugging messages.
@@ -99,6 +111,18 @@ fn printResult(day: u8, part: u8, result: i32, duration: Io.Duration) void {
     const micros = @mod(total_micros, 1_000);
 
     std.debug.print("Final result day {d:0>2} part {d}: {d} in {d:0>2}:{d:0>2}:{d:0>3}:{d:0>3}\n", .{
+        day, part, result, minutes, seconds, millis, micros,
+    });
+}
+
+fn printStringResult(day: u8, part: u8, result: []const u8, duration: Io.Duration) void {
+    const total_micros: u64 = @intCast(duration.toMicroseconds());
+    const minutes = @divTrunc(total_micros, 60_000_000);
+    const seconds = @divTrunc(@mod(total_micros, 60_000_000), 1_000_000);
+    const millis = @divTrunc(@mod(total_micros, 1_000_000), 1_000);
+    const micros = @mod(total_micros, 1_000);
+
+    std.debug.print("Final result day {d:0>2} part {d}: {s} in {d:0>2}:{d:0>2}:{d:0>3}:{d:0>3}\n", .{
         day, part, result, minutes, seconds, millis, micros,
     });
 }
