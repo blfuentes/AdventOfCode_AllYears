@@ -12,6 +12,8 @@ Standard library APIs can change between Zig versions.
   - [List of allocated strings](#list-of-allocated-strings)
   - [List of lists](#list-of-lists)
 - [Strings](#strings)
+  - [Splitting and tokenizing](#splitting-and-tokenizing)
+  - [Reading and parsing file content](#reading-and-parsing-file-content)
   - [Formatting and printing](#formatting-and-printing)
 - [Dictionaries / hash maps](#dictionaries--hash-maps)
   - [Hash map of allocated values](#hash-map-of-allocated-values)
@@ -19,6 +21,7 @@ Standard library APIs can change between Zig versions.
 - [Regular expressions with zig_regex](#regular-expressions-with-zig_regex)
 - [Breadth-first search (BFS)](#breadth-first-search-bfs)
 - [Casting and parsing values](#casting-and-parsing-values)
+- [Control flow: if, switch, for, and while](#control-flow-if-switch-for-and-while)
 - [Integer division and remainder](#integer-division-and-remainder)
 - [Bitwise operations](#bitwise-operations)
 - [Structs](#structs)
@@ -223,6 +226,102 @@ const message = try std.fmt.allocPrint(allocator, "{s} {d}", .{ copy, 42 });
 defer allocator.free(message);
 std.debug.assert(std.mem.eql(u8, message, "Hello 42"));
 ```
+
+### Splitting and tokenizing
+
+`splitSequence` uses the entire delimiter, while `splitScalar` uses one byte.
+Both preserve empty fields, including a trailing empty field:
+
+```zig
+var parts = std.mem.splitSequence(u8, "Seed: abcde", ": ");
+const label = parts.next() orelse return error.InvalidInput;
+const seed = parts.next() orelse return error.InvalidInput;
+std.debug.assert(std.mem.eql(u8, label, "Seed"));
+std.debug.assert(std.mem.eql(u8, seed, "abcde"));
+std.debug.assert(parts.next() == null);
+
+var fields = std.mem.splitSequence(u8, "a::::b::", "::");
+std.debug.assert(std.mem.eql(u8, fields.next().?, "a"));
+std.debug.assert(std.mem.eql(u8, fields.next().?, ""));
+std.debug.assert(std.mem.eql(u8, fields.next().?, "b"));
+std.debug.assert(std.mem.eql(u8, fields.next().?, ""));
+std.debug.assert(fields.next() == null);
+```
+
+Call `next()` once per field: for `"Seed: abcde"`, the first result is
+`"Seed"`, not `"abcde"`. Use `orelse return error.InvalidInput` for required
+fields rather than `.?`, which traps if the field is missing.
+
+`tokenizeScalar` skips empty fields; `tokenizeSequence` does the same with a
+multi-byte delimiter. `tokenizeAny(u8, text, ",; ")` instead treats **each**
+byte in the delimiter string as a separator:
+
+```zig
+var tokens = std.mem.tokenizeAny(u8, "red, green;;blue", ",; ");
+std.debug.assert(std.mem.eql(u8, tokens.next().?, "red"));
+std.debug.assert(std.mem.eql(u8, tokens.next().?, "green"));
+std.debug.assert(std.mem.eql(u8, tokens.next().?, "blue"));
+std.debug.assert(tokens.next() == null);
+```
+
+These iterators and `std.mem.trim` return borrowed slices: they do not allocate
+or copy the input. Keep the input alive while using the slices, and never free
+them separately. Use `allocator.dupe(u8, slice)` if an independent owned copy
+is needed, and free that copy when finished.
+
+### Reading and parsing file content
+
+`@embedFile` embeds the file at **compile time**, relative to the Zig source
+file containing the call. For example, from `src/day08/day08.zig`:
+
+```zig
+const content = @embedFile("test_input_08.txt");
+var lines = std.mem.tokenizeScalar(u8, content, '\n');
+const seed_line = std.mem.trimEnd(u8, lines.next() orelse return error.InvalidInput, "\r");
+const start_line = std.mem.trimEnd(u8, lines.next() orelse return error.InvalidInput, "\r");
+const length_line = std.mem.trimEnd(u8, lines.next() orelse return error.InvalidInput, "\r");
+
+var seed_parts = std.mem.splitSequence(u8, seed_line, ": ");
+const seed_label = seed_parts.next() orelse return error.InvalidInput;
+const seed = seed_parts.next() orelse return error.InvalidInput;
+var start_parts = std.mem.splitSequence(u8, start_line, ": ");
+const start_label = start_parts.next() orelse return error.InvalidInput;
+const start_text = start_parts.next() orelse return error.InvalidInput;
+var length_parts = std.mem.splitSequence(u8, length_line, ": ");
+const length_label = length_parts.next() orelse return error.InvalidInput;
+const length_text = length_parts.next() orelse return error.InvalidInput;
+if (!std.mem.eql(u8, seed_label, "Seed") or
+    !std.mem.eql(u8, start_label, "Password start") or
+    !std.mem.eql(u8, length_label, "Password length"))
+    return error.InvalidInput;
+
+const start = try std.fmt.parseInt(i64, start_text, 10);
+const length = try std.fmt.parseInt(usize, length_text, 10);
+std.debug.assert(std.mem.eql(u8, seed, "abcde") and start == 60 and length == 8);
+```
+
+The embedded data is read-only and requires no `free`. Rebuild to incorporate
+file changes. The tokenizer skips empty lines; `trimEnd` handles Windows CRLF.
+For runtime input instead, the project's `utilities.readFileAsLines(init, path)`
+returns owned lines; free each line and deinitialize the list after using all
+borrowed fields, as shown below. This snippet assumes `init` and the project's
+`utilities` import are available in `src/day08/day08.zig`:
+
+```zig
+var lines = try utilities.readFileAsLines(init, "src/day08/test_input_08.txt");
+defer {
+    for (lines.items) |line| init.gpa.free(line);
+    lines.deinit(init.gpa);
+}
+if (lines.items.len < 3) return error.InvalidInput;
+var parts = std.mem.splitSequence(u8, lines.items[0], ": ");
+_ = parts.next(); // skip the label
+const seed = parts.next() orelse return error.InvalidInput;
+std.debug.assert(std.mem.eql(u8, seed, "abcde"));
+```
+
+The runtime path is relative to the process's working directory, not the source
+file. Do not return or free `seed` separately: it borrows the first line.
 
 ### Formatting and printing
 
@@ -474,6 +573,118 @@ cannot become `usize`). `@intFromFloat` truncates toward zero and requires a
 representable result. These casts have safety checks in safe builds; validate
 untrusted input before casting, especially in `ReleaseFast`. `parseInt` returns
 an error for invalid or out-of-range text.
+
+For mixed integer types, convert an operand **before** arithmetic. `@as`
+supplies the destination type to `@intCast`; it does not parse a string:
+
+```zig
+const start: i64 = 60;
+const i: usize = 2;
+if (i > std.math.maxInt(i64)) return error.IndexTooLarge;
+const position = start - 1 + @as(i64, @intCast(i));
+std.debug.assert(position == 61);
+```
+
+`@intCast(start - 1 + i)` does not work: the addition must type-check before
+the result can be cast. For a signed value used as an index, check that it is
+non-negative and representable as `usize` before `@intCast`; also check the
+result against the slice length before indexing. Arithmetic itself can
+overflow, so validate bounds or use `std.math.add` when inputs are untrusted.
+
+## Control flow: if, switch, for, and while
+
+`if` can execute a block or produce a value:
+
+```zig
+const temperature: i32 = -2;
+const description = if (temperature < 0) "cold" else "warm";
+if (temperature < 0) {
+    std.debug.print("Below zero: {d}\n", .{temperature});
+}
+std.debug.assert(std.mem.eql(u8, description, "cold"));
+```
+
+`switch` can execute code blocks, or return a value. Include `else` when not
+all values are listed; enumerations and tagged unions can instead list all
+their variants.
+
+```zig
+const direction: u8 = 'N';
+var x: i32 = 0;
+var y: i32 = 0;
+switch (direction) {
+    'N' => {
+        y += 1;
+        std.debug.print("Moving north\n", .{});
+    },
+    'E' => x += 1,
+    else => return error.InvalidDirection,
+}
+
+const axis = switch (direction) {
+    'N', 'S' => "vertical",
+    'E', 'W' => "horizontal",
+    else => return error.InvalidDirection,
+};
+const score = switch (direction) {
+    'N' => blk: {
+        const distance = y + 2;
+        break :blk distance * 10; // value of this branch
+    },
+    else => 0,
+};
+std.debug.assert(x == 0 and y == 1 and score == 30);
+std.debug.assert(std.mem.eql(u8, axis, "vertical"));
+```
+
+A block in a value-producing branch uses a label and `break :label value`.
+For tagged-union payloads, see [Tagged unions and pattern matching](#tagged-unions-and-pattern-matching).
+
+Use `for` for arrays, slices, or ranges; capture an index with a second
+iterable. Use `while` for a condition or an optional iterator:
+
+```zig
+const values = [_]i32{ 10, 20, 30 };
+var total: i32 = 0;
+for (values, 0..) |value, index| {
+    if (index == 1) continue;
+    total += value;
+}
+
+var count: usize = 0;
+while (count < 3) : (count += 1) {
+    if (count == 2) break;
+}
+
+var words = std.mem.tokenizeScalar(u8, "one two", ' ');
+var word_count: usize = 0;
+while (words.next()) |word| {
+    std.debug.print("{s}\n", .{word});
+    word_count += 1;
+}
+std.debug.assert(total == 40 and count == 2 and word_count == 2);
+```
+
+For a defined range, the start is inclusive and the end is exclusive:
+
+```zig
+var sum: usize = 0;
+for (1..10) |n| {
+    sum += n; // visits 1 through 9
+}
+std.debug.assert(sum == 45);
+
+for (1..11) |n| {
+    std.debug.print("{d}\n", .{n}); // visits 1 through 10
+}
+```
+
+Range values are `usize`. Check for overflow before adding one to a
+runtime upper bound to make it inclusive.
+
+`break` exits the loop; `continue` skips to its next iteration. The `while`
+continuation expression runs after a normal iteration or `continue`, not after
+`break`.
 
 ## Integer division and remainder
 
