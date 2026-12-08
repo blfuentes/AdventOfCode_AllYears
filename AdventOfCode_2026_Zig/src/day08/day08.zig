@@ -6,12 +6,38 @@ const print = std.debug.print;
 // const path = "src/day08/test_input_08.txt";
 const path = "src/day08/day08.txt";
 
+const Sample = struct {
+    seed: []const u8,
+    start: i64,
+    length: i64,
+};
+
 fn parseContent(init: std.process.Init) !std.ArrayList([]const u8) {
     const lines = utilities.readFileAsLines(init, path) catch |err| {
         print("cannot parse file {s} - {s}\n", .{ path, @errorName(err) });
         return utilities.CustomErrors.CannotParseFile;
     };
     return lines;
+}
+
+fn parseSample(lines: std.ArrayList([]const u8)) !Sample {
+    var sample = Sample{ .seed = "", .start = 0, .length = 0 };
+
+    var seed_parts = std.mem.splitSequence(u8, lines.items[0], ": ");
+    _ = seed_parts.next();
+    sample.seed = std.mem.trim(u8, seed_parts.next() orelse return error.InvalidInput, " \t\r");
+
+    var start_parts = std.mem.splitSequence(u8, lines.items[1], ": ");
+    _ = start_parts.next();
+    const start_text = std.mem.trim(u8, start_parts.next() orelse return error.InvalidInput, " \t\r");
+    sample.start = try std.fmt.parseInt(i64, start_text, 10);
+
+    var length_parts = std.mem.splitSequence(u8, lines.items[2], ": ");
+    _ = length_parts.next();
+    const length_text = std.mem.trim(u8, length_parts.next() orelse return error.InvalidInput, " \t\r");
+    sample.length = try std.fmt.parseInt(i64, length_text, 10);
+
+    return sample;
 }
 
 fn growthAtNth(n: i64) i64 {
@@ -52,22 +78,11 @@ pub fn part1(init: std.process.Init) ![]const u8 {
         for (lines.items) |line| init.gpa.free(line);
         lines.deinit(init.gpa);
     }
-
-    var seed_parts = std.mem.splitSequence(u8, lines.items[0], ": ");
-    _ = seed_parts.next();
-    const seed = std.mem.trim(u8, seed_parts.next() orelse return error.InvalidInput, " \t\r");
-
-    var start_parts = std.mem.splitSequence(u8, lines.items[1], ": ");
-    _ = start_parts.next();
-    const start_text = std.mem.trim(u8, start_parts.next() orelse return error.InvalidInput, " \t\r");
-    const start = try std.fmt.parseInt(i64, start_text, 10);
-
-    var length_parts = std.mem.splitSequence(u8, lines.items[2], ": ");
-    _ = length_parts.next();
-    const length_text = std.mem.trim(u8, length_parts.next() orelse return error.InvalidInput, " \t\r");
-    const length = try std.fmt.parseInt(i64, length_text, 10);
+    const sample = try parseSample(lines);
+    const seed = sample.seed;
+    const start = sample.start;
+    const length = sample.length;
     const result = try init.gpa.alloc(u8, @intCast(length));
-
     // defer init.gpa.free(result);
     for (0..@intCast(length)) |i| {
         result[i] = characterAt(seed, start - 1 + @as(i64, @intCast(i)));
@@ -83,21 +98,12 @@ pub fn part2(init: std.process.Init) ![]const u8 {
         lines.deinit(init.gpa);
     }
 
-    var seed_parts = std.mem.splitSequence(u8, lines.items[0], ": ");
-    _ = seed_parts.next();
-    const seed = std.mem.trim(u8, seed_parts.next() orelse return error.InvalidInput, " \t\r");
-
-    var start_parts = std.mem.splitSequence(u8, lines.items[1], ": ");
-    _ = start_parts.next();
-    const start_text = std.mem.trim(u8, start_parts.next() orelse return error.InvalidInput, " \t\r");
-    const start = try std.fmt.parseInt(i64, start_text, 10);
-
-    var length_parts = std.mem.splitSequence(u8, lines.items[2], ": ");
-    _ = length_parts.next();
-    const length_text = std.mem.trim(u8, length_parts.next() orelse return error.InvalidInput, " \t\r");
-    const length = try std.fmt.parseInt(i64, length_text, 10);
-
+    const sample = try parseSample(lines);
+    const seed = sample.seed;
+    const start = sample.start;
+    const length = sample.length;
     const result = try init.gpa.alloc(u8, @intCast(length));
+
     // defer init.gpa.free(result);
     for (0..@intCast(length)) |i| {
         result[i] = characterAt(seed, 100000000000000 + start - 1 + @as(i64, @intCast(i)));
