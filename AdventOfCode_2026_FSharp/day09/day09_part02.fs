@@ -1,11 +1,9 @@
 module day09_part02
 
-
 open AdventOfCode_2026_FSharp.Modules
 open AdventOfCode_Utilities_FSharp
 
 open System.Collections.Generic
-
 
 type Point = {
     Row: int
@@ -25,7 +23,6 @@ let hasRight = ['-'; 'F'; 'L']
 let hasLeft= ['-'; 'J'; '7']
 let hasUp = ['|'; 'L'; 'J']
 let hasDown= ['|'; '7'; 'F']
-
 
 let parseContent(lines: string array) =
     maxRow <- lines.Length - 1
@@ -107,22 +104,39 @@ let bestTileToTry() =
     |> Seq.sortBy (fun (_, shapes) -> List.length shapes)
     |> Seq.tryHead
 
-let tryReconstructBoard() =
-    let mutable damageCount = 0
+let private neighboringPoints (p: Point) =
+    [ { Row = p.Row; Col = p.Col - 1 }
+      { Row = p.Row; Col = p.Col + 1 }
+      { Row = p.Row - 1; Col = p.Col }
+      { Row = p.Row + 1; Col = p.Col } ]
+
+let private tryReconstructFrom (onRepair: Point -> unit) (initialPoints: Point seq) =
+    let pending = Queue<Point>()
+    let queued = HashSet<Point>()
     let mutable contradiction = None
-    while damageCount <> damaged.Count && Option.isNone contradiction do
-        damageCount <- damaged.Count
-        for p in damaged |> Seq.toArray do
-            if Option.isNone contradiction then
-                match hasTwoConnections p with
-                | Ok (Some c) ->
-                    known.Add(p, c)
-                    damaged.Remove(p) |> ignore
-                | Ok None -> ()
-                | Error point -> contradiction <- Some point
+
+    let enqueue p =
+        if damaged.Contains(p) && queued.Add(p) then
+            pending.Enqueue(p)
+
+    initialPoints |> Seq.iter enqueue
+    while pending.Count > 0 && Option.isNone contradiction do
+        let p = pending.Dequeue()
+        queued.Remove(p) |> ignore
+        match hasTwoConnections p with
+        | Ok (Some c) ->
+            known.Add(p, c)
+            damaged.Remove(p) |> ignore
+            onRepair p
+            neighboringPoints p |> List.iter enqueue
+        | Ok None -> ()
+        | Error point -> contradiction <- Some point
     match contradiction with
     | Some point -> Error point
     | None -> Ok ()
+
+let tryReconstructBoard() =
+    tryReconstructFrom ignore damaged
 
 let reconstructBoard() =
     match tryReconstructBoard() with
@@ -168,6 +182,67 @@ let findUnfinishedLoop() =
 
             if closed && componentSize < totalTraces then Some start else None)
 
+type private LoopChange =
+    | AddedPoint of Point
+    | JoinedComponents of child: Point * parent: Point * oldSize: int
+    | FoundLoop of Point option
+
+type private LoopTracker(totalTraces: int) =
+    let parents = Dictionary<Point, Point>()
+    let sizes = Dictionary<Point, int>()
+    let changes = ResizeArray<LoopChange>()
+    let mutable unfinishedLoop = None
+
+    let root point =
+        let mutable current = point
+        while parents[current] <> current do
+            current <- parents[current]
+        current
+
+    member _.Checkpoint = changes.Count
+    member _.UnfinishedLoop = unfinishedLoop
+
+    member _.Add(point: Point) =
+        parents.Add(point, point)
+        sizes.Add(point, 1)
+        changes.Add(AddedPoint point)
+        for neighbor in knownConnections point do
+            if parents.ContainsKey(neighbor) then
+                let first = root point
+                let second = root neighbor
+                if first = second then
+                    if sizes[first] < totalTraces then
+                        changes.Add(FoundLoop unfinishedLoop)
+                        unfinishedLoop <- Some point
+                else
+                    let parent, child =
+                        if sizes[first] >= sizes[second] then first, second
+                        else second, first
+                    changes.Add(JoinedComponents(child, parent, sizes[parent]))
+                    parents[child] <- parent
+                    sizes[parent] <- sizes[parent] + sizes[child]
+
+    member _.Rollback(checkpoint: int) =
+        for i in changes.Count - 1 .. -1 .. checkpoint do
+            match changes[i] with
+            | AddedPoint point ->
+                parents.Remove(point) |> ignore
+                sizes.Remove(point) |> ignore
+            | JoinedComponents(child, parent, oldSize) ->
+                parents[child] <- child
+                sizes[parent] <- oldSize
+            | FoundLoop previous -> unfinishedLoop <- previous
+        changes.RemoveRange(checkpoint, changes.Count - checkpoint)
+
+    member _.Commit() = changes.Clear()
+
+let private createLoopTracker() =
+    let tracker = LoopTracker(known.Count + damaged.Count)
+    for point in known.Keys do
+        tracker.Add(point)
+    tracker.Commit()
+    tracker
+
 let snapshotBoard() =
     Dictionary<Point, char>(known), HashSet<Point>(damaged)
 
@@ -178,16 +253,18 @@ let restoreBoard (savedKnown: Dictionary<Point, char>, savedDamaged: HashSet<Poi
     damaged.Clear()
     damaged.UnionWith(savedDamaged)
 
-let tryShape (p: Point) (shape: char) =
+let private tryShapeFrom (tracker: LoopTracker) (initialPoints: seq<Point>) (p: Point) (shape: char) =
     let savedBoard = snapshotBoard()
+    let checkpoint = tracker.Checkpoint
     known.Add(p, shape)
     damaged.Remove(p) |> ignore
+    tracker.Add(p)
 
     let result =
-        match tryReconstructBoard() with
+        match tryReconstructFrom tracker.Add initialPoints with
         | Error point -> Error (NoValidShape point)
         | Ok () ->
-            match findUnfinishedLoop() with
+            match tracker.UnfinishedLoop with
             | Some point -> Error (PrematureLoop point)
             | None -> Ok ()
 
@@ -195,7 +272,11 @@ let tryShape (p: Point) (shape: char) =
     | Ok () -> Ok ()
     | Error error ->
         restoreBoard savedBoard
+        tracker.Rollback(checkpoint)
         Error error
+
+let tryShape (p: Point) (shape: char) =
+    tryShapeFrom (createLoopTracker()) damaged p shape
 
 let isSingleLoop() =
     damaged.Count = 0
@@ -206,25 +287,28 @@ let isSingleLoop() =
 let solveBoard() =
     let originalBoard = snapshotBoard()
 
-    let rec search() =
+    let rec search (tracker: LoopTracker) =
         match bestTileToTry() with
         | None -> isSingleLoop()
         | Some (_, []) -> false
         | Some (point, shapes) ->
             let savedBoard = snapshotBoard()
+            let checkpoint = tracker.Checkpoint
             shapes
             |> List.exists (fun shape ->
-                match tryShape point shape with
-                | Ok () when search() -> true
+                match tryShapeFrom tracker (neighboringPoints point) point shape with
+                | Ok () when search tracker -> true
                 | _ ->
                     restoreBoard savedBoard
+                    tracker.Rollback(checkpoint)
                     false)
 
     let solved =
         match tryReconstructBoard() with
         | Error _ -> false
-        | Ok () when Option.isSome (findUnfinishedLoop()) -> false
-        | Ok () -> search()
+        | Ok () ->
+            let tracker = createLoopTracker()
+            Option.isNone tracker.UnfinishedLoop && search tracker
 
     if not solved then
         restoreBoard originalBoard
