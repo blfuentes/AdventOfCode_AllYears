@@ -8,14 +8,14 @@
     <PackageVersion Include="BenchmarkDotNet.Annotations" Version="0.15.8" />
     <PackageVersion Include="FParsec" Version="1.1.1" />
     <PackageVersion Include="FSharp.Collections.ParallelSeq" Version="1.2.0" />
-    <PackageVersion Include="FSharp.Data" Version="8.2.0" />
+    <PackageVersion Include="FSharp.Data" Version="8.2.1" />
     <PackageVersion Include="FSharp.Text.RegexProvider" Version="2.1.0" />
     <PackageVersion Include="FSharpPlus" Version="1.9.1" />
     <PackageVersion Include="FSharpx.Collections" Version="3.1.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Z3" Version="4.12.2" />
-    <PackageVersion Include="System.Drawing.Common" Version="11.0.0" />
+    <PackageVersion Include="System.Drawing.Common" Version="11.0.1" />
   </ItemGroup>
 </Project>
