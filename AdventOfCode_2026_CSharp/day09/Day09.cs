@@ -166,6 +166,54 @@ public class Day09 : BaseDay
         }
     }
 
+    static int SortKey(Location a, Location b) =>
+        (a.Row, a.Col).CompareTo((b.Row, b.Col));
+    private readonly Comparer<Location> _comparer = Comparer<Location>.Create(SortKey);
+
+    (int dr, int dc) NextDir((int r, int c) dir, char shape)
+    {
+        return (shape, dir) switch
+        {
+            // |
+            ('|', (-1, 0)) => (-1, 0),
+            ('|', (1, 0)) => (1, 0),
+
+            // -
+            ('-', (0, -1)) => (0, -1),
+            ('-', (0, 1)) => (0, 1),
+
+            // F
+            ('F', (-1, 0)) => (0, 1),
+            ('F', (0, -1)) => (1, 0),
+
+            // 7
+            ('7', (-1, 0)) => (0, -1),
+            ('7', (0, 1)) => (1, 0),
+
+            // L
+            ('L', (1, 0)) => (0, 1),
+            ('L', (0, -1)) => (-1, 0),
+
+            // J
+            ('J', (1, 0)) => (0, -1),
+            ('J', (0, 1)) => (-1, 0)
+        };
+    }
+
+    bool IsPerfectLoop()
+    {
+        var start = _known.Keys.Min(_comparer);
+
+        var dir = _known[start] switch
+        {
+            'F' or 'L' or '-' => (0, 1),
+            '7' or '|' => ((1, 0))
+        };
+
+        return true;
+    }
+
+
     bool IsValidLocation(Location pos)
     {
         return
