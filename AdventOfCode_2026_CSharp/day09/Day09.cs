@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography.X509Certificates;
 using BenchmarkDotNet.Attributes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -170,7 +171,7 @@ public class Day09 : BaseDay
         (a.Row, a.Col).CompareTo((b.Row, b.Col));
     private readonly Comparer<Location> _comparer = Comparer<Location>.Create(SortKey);
 
-    (int dr, int dc) NextDir((int r, int c) dir, char shape)
+    static (int dr, int dc) NextDir((int r, int c) dir, char shape)
     {
         return (shape, dir) switch
         {
@@ -196,21 +197,41 @@ public class Day09 : BaseDay
 
             // J
             ('J', (1, 0)) => (0, -1),
-            ('J', (0, 1)) => (-1, 0)
+            ('J', (0, 1)) => (-1, 0),
+            _ => (0, 0)
         };
     }
 
-    bool IsPerfectLoop()
+    bool IsPerfectLoop(Tracker tracker, Location goal)
     {
-        var start = _known.Keys.Min(_comparer);
+        var current = tracker.TKnown.Keys.Min(_comparer);
 
-        var dir = _known[start] switch
+        (int dr, int dc) = _known[current] switch
         {
             'F' or 'L' or '-' => (0, 1),
             '7' or '|' => ((1, 0))
         };
 
-        return true;
+        // int traveled = 0;
+        do
+        {
+            Console.WriteLine($"Found {tracker.TKnown[current]} with dir:{dr},{dc}");
+            (current.Row, current.Col) = (current.Row + dr, current.Col + dc);
+            if (!tracker.TKnown.TryGetValue(current, out var shape))
+            {
+                Console.WriteLine($"Location {current.Row},{current.Col} is damaged");
+                break;
+            }
+            (dr, dc) = NextDir((dr, dc), shape);
+            if ((dr, dc) == (0, 0))
+            {
+                Console.WriteLine($"Couldn't find next dir for {tracker.TKnown[current]}");
+                break;
+            }
+            // traveled++;
+        } while (!current.Equals(goal));
+
+        return current.Equals(goal);
     }
 
 
@@ -221,28 +242,55 @@ public class Day09 : BaseDay
             pos.Col >= 0 && pos.Col <= _maxCol;
     }
 
-    char ShapeOfLocation(Location pos)
+    char ShapeOfLocation(Tracker tracker, Location pos)
     {
-        if (_known.TryGetValue(pos, out char p))
+        if (tracker.TKnown.TryGetValue(pos, out char p))
             return p;
         if (_obstructions.Contains(pos))
             return '#';
         return '.';
     }
 
-    #region Part 1
-    [Benchmark]
-    public long RunPart1()
+    IEnumerable<char> Candidates(Tracker tracker, Location damage)
     {
-        // PrintMap();
+        Location up = new() { Row = damage.Row - 1, Col = damage.Col };
+        Location down = new() { Row = damage.Row + 1, Col = damage.Col };
+        Location left = new() { Row = damage.Row, Col = damage.Col - 1 };
+        Location right = new() { Row = damage.Row, Col = damage.Col + 1 };
 
+        char p;
+
+        p = ShapeOfLocation(tracker, up);
+        var compatibleUp = IsValidLocation(up) ?
+            CompatibleOf(p, (1, 0)) : _topBorder;
+
+        p = ShapeOfLocation(tracker, down);
+        var compatibleDown = IsValidLocation(down) ?
+            CompatibleOf(p, (-1, 0)) : _bottomBorder;
+
+        p = ShapeOfLocation(tracker, left);
+        var compatibleLeft = IsValidLocation(left) ?
+            CompatibleOf(p, (0, 1)) : _leftBorder;
+
+        p = ShapeOfLocation(tracker, right);
+        var compatibleRight = IsValidLocation(right) ?
+            CompatibleOf(p, (0, -1)) : _rightBorder;
+
+        return compatibleUp
+                .Intersect(compatibleDown)
+                .Intersect(compatibleLeft)
+                .Intersect(compatibleRight);
+    }
+
+    void ReconstructPCB(Tracker tracker)
+    {
         int currentKnown = 0;
-        while (currentKnown != _known.Count)
+        while (currentKnown != tracker.TKnown.Count)
         {
-            currentKnown = _known.Count;
+            currentKnown = tracker.TKnown.Count;
 
             HashSet<Location> solved = [];
-            foreach (var damage in _damaged)
+            foreach (var damage in tracker.TDamaged)
             {
                 Location up = new() { Row = damage.Row - 1, Col = damage.Col };
                 Location down = new() { Row = damage.Row + 1, Col = damage.Col };
@@ -251,19 +299,19 @@ public class Day09 : BaseDay
 
                 char p;
 
-                p = ShapeOfLocation(up);
+                p = ShapeOfLocation(tracker, up);
                 var compatibleUp = IsValidLocation(up) ?
                     CompatibleOf(p, (1, 0)) : _topBorder;
 
-                p = ShapeOfLocation(down);
+                p = ShapeOfLocation(tracker, down);
                 var compatibleDown = IsValidLocation(down) ?
                     CompatibleOf(p, (-1, 0)) : _bottomBorder;
 
-                p = ShapeOfLocation(left);
+                p = ShapeOfLocation(tracker, left);
                 var compatibleLeft = IsValidLocation(left) ?
                     CompatibleOf(p, (0, 1)) : _leftBorder;
 
-                p = ShapeOfLocation(right);
+                p = ShapeOfLocation(tracker, right);
                 var compatibleRight = IsValidLocation(right) ?
                     CompatibleOf(p, (0, -1)) : _rightBorder;
 
@@ -274,18 +322,28 @@ public class Day09 : BaseDay
 
                 if (matches.Count() == 1)
                 { // unique solution
-                    _known.Add(damage, matches.First());
+                    tracker.TKnown.Add(damage, matches.First());
                     solved.Add(damage);
                 }
             }
 
-            _damaged.ExceptWith(solved);
+            tracker.TDamaged.ExceptWith(solved);
         }
+    }
+
+    #region Part 1
+    [Benchmark]
+    public long RunPart1()
+    {
+        // PrintMap();
+
+        Tracker tracker = new([with(_known)], [with(_damaged)]);
+        ReconstructPCB(tracker);
 
         // Console.WriteLine("=========");
         // PrintMap();
 
-        return _known.Sum(kvp => PrintTime(kvp.Key, kvp.Value));
+        return tracker.TKnown.Sum(kvp => PrintTime(kvp.Key, kvp.Value));
     }
 
     public override string SolvePart1()
@@ -298,9 +356,40 @@ public class Day09 : BaseDay
     #endregion
 
     #region Part 2
+
+    record Tracker(Dictionary<Location, char> TKnown, HashSet<Location> TDamaged);
+
     [Benchmark]
     public int RunPart2()
     {
+        Tracker tracker = new([with(_known)], [with(_damaged)]);
+        ReconstructPCB(tracker);
+        Console.WriteLine($"Unkown: {_known.Count}");
+        bool isComplete = IsPerfectLoop(tracker, _known.Keys.First());
+        Console.WriteLine($"PCB is{(isComplete ? "" : " not")} complete");
+
+        var startLoc = _damaged.First();
+        Queue<(Location, Tracker)> queue = [];
+        queue.Enqueue((startLoc, tracker));
+
+        while (queue.Count > 0)
+        {
+            (Location loc, Tracker ctracker) = queue.Dequeue();
+            var candidates = Candidates(ctracker, loc);
+            ctracker.TDamaged.ExceptWith([loc]);
+
+            foreach (var c in candidates)
+            {
+                HashSet<Location> tdamaged = [with(ctracker.TDamaged)];
+                Dictionary<Location, char> tknown = [with(ctracker.TKnown)];
+                tknown.Add(loc, c);
+                if (IsPerfectLoop(ctracker, loc))
+                {
+                    queue.Enqueue((ctracker.TDamaged.First(), new(tknown, tdamaged)));
+                }
+            }
+        }
+
         return Content.Length;
     }
 
