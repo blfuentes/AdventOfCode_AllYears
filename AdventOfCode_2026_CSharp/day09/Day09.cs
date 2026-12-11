@@ -245,24 +245,29 @@ public class Day09 : BaseDay
             '7' or '|' => ((1, 0))
         };
 
+        int steps = 0;
+        bool broken = false;
         do
         {
             // Console.WriteLine($"Found {tracker.TKnown[current]} with dir:{dr},{dc}");
             (current.Row, current.Col) = (current.Row + dr, current.Col + dc);
+            steps++;
             if (!tracker.TKnown.TryGetValue(current, out var shape))
             {
                 // Console.WriteLine($"Location {current.Row},{current.Col} is damaged");
+                broken = true;
                 break;
             }
             (dr, dc) = NextDir((dr, dc), shape);
             if ((dr, dc) == (0, 0))
             {
                 // Console.WriteLine($"Couldn't find next dir for {tracker.TKnown[current]}");
+                broken = true;
                 break;
             }
         } while (!current.Equals(goal));
 
-        return tracker.TDamaged.Count == 0;
+        return !broken && tracker.TDamaged.Count == 0 && steps == tracker.TKnown.Count;
     }
 
 
@@ -368,7 +373,7 @@ public class Day09 : BaseDay
     {
         // PrintMap();
 
-        Tracker tracker = new([with(_known)], [with(_damaged)]);
+        Tracker tracker = new([with(_known)], [with(_damaged)], "");
         ReconstructPCB(tracker);
 
         // Console.WriteLine("=========");
@@ -388,12 +393,16 @@ public class Day09 : BaseDay
 
     #region Part 2
 
-    record Tracker(Dictionary<Location, char> TKnown, HashSet<Location> TDamaged);
+    record Tracker(Dictionary<Location, char> TKnown, HashSet<Location> TDamaged, string Repared)
+    {
+        public string Repared = Repared;
+        public void Repair(char c) => Repared += c;
+    };
 
     [Benchmark]
     public long RunPart2()
     {
-        Tracker tracker = new([with(_known)], [with(_damaged)]);
+        Tracker tracker = new([with(_known)], [with(_damaged)], "");
         ReconstructPCB(tracker);
         Console.WriteLine($"Unkown: {tracker.TKnown.Count}");
         bool isComplete = IsPerfectLoop(tracker);
@@ -405,18 +414,20 @@ public class Day09 : BaseDay
         if (nextDamage is null)
             return MapValue(tracker);
 
-        Queue<(Location, Tracker)> queue = [];
-        queue.Enqueue((nextDamage.Value, tracker));
+        Stack<(Location l, Tracker t)> stack = [];
+        stack.Push((nextDamage.Value, tracker));
 
-        while (queue.Count > 0)
+        while (stack.Count > 0)
         {
-            (Location loc, Tracker ctracker) = queue.Dequeue();
+            // if (stack.Count % 100 == 0)
+            Console.WriteLine($"Current to test is: {stack.Count}");
+            (Location loc, Tracker ctracker) = stack.Pop();
             // Console.WriteLine($"Repairing {loc.Row},{loc.Col}...");
             // PrintMap(ctracker);
-            if (IsPerfectLoop(tracker))
+            if (IsPerfectLoop(ctracker))
             {
                 Console.WriteLine($"Found perfect loop");
-                PrintMap(ctracker);
+                // PrintMap(ctracker);
                 return MapValue(ctracker);
             }
             var candidates = Candidates(ctracker, loc);
@@ -427,16 +438,21 @@ public class Day09 : BaseDay
                 HashSet<Location> tdamaged = [with(ctracker.TDamaged)];
                 Dictionary<Location, char> tknown = [with(ctracker.TKnown)];
                 tknown.Add(loc, c);
-                Tracker newTracker = new(tknown, tdamaged);
+                Tracker newTracker = new(tknown, tdamaged, ctracker.Repared);
+                ReconstructPCB(newTracker);
                 nextDamage = FindNextDamaged(newTracker, lastKnown);
                 if (nextDamage is not null)
-                    queue.Enqueue((nextDamage.Value, newTracker));
-
-                if (IsPerfectLoop(newTracker))
+                {
+                    if (newTracker.TKnown.ContainsKey(nextDamage.Value))
+                        continue;
+                    // newTracker.Repair(c);
+                    stack.Push((nextDamage.Value, newTracker));
+                }
+                else if (IsPerfectLoop(newTracker))
                 {
                     Console.WriteLine(new string('=', 10));
                     Console.WriteLine("Solution found...");
-                    PrintMap(newTracker);
+                    // PrintMap(newTracker);
 
                     return MapValue(newTracker);
                 }
