@@ -8,11 +8,7 @@ namespace AdventOfCode_2026_CSharp.day09;
 
 public class Day09 : BaseDay
 {
-    struct Location
-    {
-        public int Row;
-        public int Col;
-    }
+    record struct Location(int Row, int Col);
 
     private readonly int _maxRow;
     private readonly int _maxCol;
@@ -45,7 +41,7 @@ public class Day09 : BaseDay
         {
             foreach (var (c, cIdx) in line.Select((c, i) => (c, i)))
             {
-                Location loc = new() { Row = rIdx, Col = cIdx };
+                Location loc = new(rIdx, cIdx);
 
                 switch (c)
                 {
@@ -71,7 +67,7 @@ public class Day09 : BaseDay
         {
             for (int j = 0; j <= _maxCol; j++)
             {
-                loc = new() { Row = i, Col = j };
+                loc = new(i, j);
                 char c = loc switch
                 {
                     var _ when tracker.TDamaged.Contains(loc) => '.',
@@ -206,35 +202,6 @@ public class Day09 : BaseDay
         };
     }
 
-    Location? FindNextDamaged(Tracker tracker, Location goal)
-    {
-        var current = tracker.TKnown.Keys.Min(_comparer);
-        (int dr, int dc) = tracker.TKnown[current] switch
-        {
-            'F' or 'L' or '-' => (0, 1),
-            '7' or '|' => ((1, 0))
-        };
-
-        do
-        {
-            // Console.WriteLine($"Found {tracker.TKnown[current]} with dir:{dr},{dc}");
-            (current.Row, current.Col) = (current.Row + dr, current.Col + dc);
-            if (!tracker.TKnown.TryGetValue(current, out var shape))
-            {
-                // Console.WriteLine($"Location {current.Row},{current.Col} is damaged");
-                break;
-            }
-            (dr, dc) = NextDir((dr, dc), shape);
-            if ((dr, dc) == (0, 0))
-            {
-                // Console.WriteLine($"Couldn't find next dir for {tracker.TKnown[current]}");
-                break;
-            }
-        } while (!current.Equals(goal));
-
-        return current.Equals(goal) ? null : current;
-    }
-
     bool IsPerfectLoop(Tracker tracker)
     {
         var current = tracker.TKnown.Keys.Min(_comparer);
@@ -287,84 +254,63 @@ public class Day09 : BaseDay
         return '.';
     }
 
-    IEnumerable<char> Candidates(Tracker tracker, Location damage)
+    static readonly char[] Shapes = ['-', '|', 'F', 'L', '7', 'J'];
+
+    List<char> Candidates(Tracker tracker, Location damage)
     {
-        Location up = new() { Row = damage.Row - 1, Col = damage.Col };
-        Location down = new() { Row = damage.Row + 1, Col = damage.Col };
-        Location left = new() { Row = damage.Row, Col = damage.Col - 1 };
-        Location right = new() { Row = damage.Row, Col = damage.Col + 1 };
+        Location up = new(damage.Row - 1, damage.Col);
+        Location down = new(damage.Row + 1, damage.Col);
+        Location left = new(damage.Row, damage.Col - 1);
+        Location right = new(damage.Row, damage.Col + 1);
 
-        char p;
-
-        p = ShapeOfLocation(tracker, up);
         var compatibleUp = IsValidLocation(up) ?
-            CompatibleOf(p, (1, 0)) : _topBorder;
-
-        p = ShapeOfLocation(tracker, down);
+            CompatibleOf(ShapeOfLocation(tracker, up), (1, 0)) : _topBorder;
         var compatibleDown = IsValidLocation(down) ?
-            CompatibleOf(p, (-1, 0)) : _bottomBorder;
-
-        p = ShapeOfLocation(tracker, left);
+            CompatibleOf(ShapeOfLocation(tracker, down), (-1, 0)) : _bottomBorder;
         var compatibleLeft = IsValidLocation(left) ?
-            CompatibleOf(p, (0, 1)) : _leftBorder;
-
-        p = ShapeOfLocation(tracker, right);
+            CompatibleOf(ShapeOfLocation(tracker, left), (0, 1)) : _leftBorder;
         var compatibleRight = IsValidLocation(right) ?
-            CompatibleOf(p, (0, -1)) : _rightBorder;
+            CompatibleOf(ShapeOfLocation(tracker, right), (0, -1)) : _rightBorder;
 
-        return compatibleUp
-                .Intersect(compatibleDown)
-                .Intersect(compatibleLeft)
-                .Intersect(compatibleRight);
+        List<char> result = new(2);
+        foreach (var shape in Shapes)
+        {
+            if (compatibleUp.Contains(shape) && compatibleDown.Contains(shape) &&
+                compatibleLeft.Contains(shape) && compatibleRight.Contains(shape))
+                result.Add(shape);
+        }
+        return result;
     }
 
-    void ReconstructPCB(Tracker tracker)
+    bool ReconstructPCB(Tracker tracker) =>
+        ReconstructPCB(tracker, tracker.TDamaged.ToList());
+
+    bool ReconstructPCB(Tracker tracker, IEnumerable<Location> seeds)
     {
-        int currentKnown = 0;
-        while (currentKnown != tracker.TKnown.Count)
+        Queue<Location> pending = new(seeds);
+        while (pending.Count > 0)
         {
-            currentKnown = tracker.TKnown.Count;
+            var damage = pending.Dequeue();
+            if (!tracker.TDamaged.Contains(damage))
+                continue;
 
-            HashSet<Location> solved = [];
-            foreach (var damage in tracker.TDamaged)
-            {
-                Location up = new() { Row = damage.Row - 1, Col = damage.Col };
-                Location down = new() { Row = damage.Row + 1, Col = damage.Col };
-                Location left = new() { Row = damage.Row, Col = damage.Col - 1 };
-                Location right = new() { Row = damage.Row, Col = damage.Col + 1 };
+            var matchList = Candidates(tracker, damage);
+            if (matchList.Count == 0)
+                return false;
 
-                char p;
-
-                p = ShapeOfLocation(tracker, up);
-                var compatibleUp = IsValidLocation(up) ?
-                    CompatibleOf(p, (1, 0)) : _topBorder;
-
-                p = ShapeOfLocation(tracker, down);
-                var compatibleDown = IsValidLocation(down) ?
-                    CompatibleOf(p, (-1, 0)) : _bottomBorder;
-
-                p = ShapeOfLocation(tracker, left);
-                var compatibleLeft = IsValidLocation(left) ?
-                    CompatibleOf(p, (0, 1)) : _leftBorder;
-
-                p = ShapeOfLocation(tracker, right);
-                var compatibleRight = IsValidLocation(right) ?
-                    CompatibleOf(p, (0, -1)) : _rightBorder;
-
-                var matches = compatibleUp
-                    .Intersect(compatibleDown)
-                    .Intersect(compatibleLeft)
-                    .Intersect(compatibleRight);
-
-                if (matches.Count() == 1)
-                { // unique solution
-                    tracker.TKnown.Add(damage, matches.First());
-                    solved.Add(damage);
-                }
+            if (matchList.Count == 1)
+            { // unique solution
+                tracker.TKnown.Add(damage, matchList[0]);
+                tracker.TDamaged.Remove(damage);
+                if (!Connect(tracker, damage, matchList[0]))
+                    return false;
+                pending.Enqueue(new(damage.Row - 1, damage.Col));
+                pending.Enqueue(new(damage.Row + 1, damage.Col));
+                pending.Enqueue(new(damage.Row, damage.Col - 1));
+                pending.Enqueue(new(damage.Row, damage.Col + 1));
             }
-
-            tracker.TDamaged.ExceptWith(solved);
         }
+        return true;
     }
 
     #region Part 1
@@ -373,7 +319,7 @@ public class Day09 : BaseDay
     {
         // PrintMap();
 
-        Tracker tracker = new([with(_known)], [with(_damaged)], "");
+        Tracker tracker = new([with(_known)], [with(_damaged)]);
         ReconstructPCB(tracker);
 
         // Console.WriteLine("=========");
@@ -393,73 +339,158 @@ public class Day09 : BaseDay
 
     #region Part 2
 
-    record Tracker(Dictionary<Location, char> TKnown, HashSet<Location> TDamaged, string Repared)
+    record Tracker(Dictionary<Location, char> TKnown, HashSet<Location> TDamaged)
     {
-        public string Repared = Repared;
-        public void Repair(char c) => Repared += c;
+        public int[]? Parent;
+        public int[]? Size;
+        public int Width;
+        public int Total;
+
+        public Tracker Copy() => new([with(TKnown)], [with(TDamaged)])
+        {
+            Parent = (int[]?)Parent?.Clone(),
+            Size = (int[]?)Size?.Clone(),
+            Width = Width,
+            Total = Total
+        };
     };
+
+    static readonly (int dr, int dc)[] VerticalDirs = [(-1, 0), (1, 0)];
+    static readonly (int dr, int dc)[] HorizontalDirs = [(0, -1), (0, 1)];
+    static readonly (int dr, int dc)[] FDirs = [(1, 0), (0, 1)];
+    static readonly (int dr, int dc)[] SevenDirs = [(1, 0), (0, -1)];
+    static readonly (int dr, int dc)[] LDirs = [(-1, 0), (0, 1)];
+    static readonly (int dr, int dc)[] JDirs = [(-1, 0), (0, -1)];
+
+    static (int dr, int dc)[] DirsOf(char shape) => shape switch
+    {
+        '|' => VerticalDirs,
+        '-' => HorizontalDirs,
+        'F' => FDirs,
+        '7' => SevenDirs,
+        'L' => LDirs,
+        'J' => JDirs,
+        _ => throw new ArgumentOutOfRangeException(nameof(shape))
+    };
+
+    static int Find(int[] parent, int x)
+    {
+        while (parent[x] != x)
+            x = parent[x];
+        return x;
+    }
+
+    bool Connect(Tracker t, Location cell, char shape, bool backwardOnly = false)
+    {
+        if (t.Parent is null || t.Size is null)
+            return true;
+
+        foreach (var (dr, dc) in DirsOf(shape))
+        {
+            if (backwardOnly && dr + dc > 0)
+                continue;
+
+            Location n = new(cell.Row + dr, cell.Col + dc);
+            if (!t.TKnown.TryGetValue(n, out var neighbourShape) ||
+                !DirsOf(neighbourShape).Contains((-dr, -dc)))
+                continue;
+
+            int a = Find(t.Parent, cell.Row * t.Width + cell.Col);
+            int b = Find(t.Parent, n.Row * t.Width + n.Col);
+            if (a == b)
+            {
+                if (t.Size[a] != t.Total)
+                    return false;
+                continue;
+            }
+
+            if (t.Size[a] < t.Size[b])
+                (a, b) = (b, a);
+            t.Parent[b] = a;
+            t.Size[a] += t.Size[b];
+        }
+        return true;
+    }
+
+    bool InitUnionFind(Tracker t)
+    {
+        int width = _maxCol + 1;
+        int cells = (_maxRow + 1) * width;
+        t.Width = width;
+        t.Parent = new int[cells];
+        t.Size = new int[cells];
+        for (int i = 0; i < cells; i++)
+        {
+            t.Parent[i] = i;
+            t.Size[i] = 1;
+        }
+        t.Total = cells - _obstructions.Count;
+
+        foreach (var (cell, shape) in t.TKnown)
+        {
+            if (!Connect(t, cell, shape, backwardOnly: true))
+                return false;
+        }
+        return true;
+    }
 
     [Benchmark]
     public long RunPart2()
     {
-        Tracker tracker = new([with(_known)], [with(_damaged)], "");
+        Tracker tracker = new([with(_known)], [with(_damaged)]);
         ReconstructPCB(tracker);
-        Console.WriteLine($"Unkown: {tracker.TKnown.Count}");
-        bool isComplete = IsPerfectLoop(tracker);
-        Console.WriteLine($"PCB is{(isComplete ? "" : " not")} complete");
+        // Console.WriteLine($"Unkown: {tracker.TKnown.Count}");
+        // bool isComplete = IsPerfectLoop(tracker);
+        // Console.WriteLine($"PCB is{(isComplete ? "" : " not")} complete");
 
-        var lastKnown = tracker.TKnown.Keys.Min(_comparer);
-        var nextDamage = FindNextDamaged(tracker, lastKnown);
+        if (!InitUnionFind(tracker))
+            return 0;
+        if (tracker.TDamaged.Count == 0)
+            return IsPerfectLoop(tracker) ? MapValue(tracker) : 0;
 
-        if (nextDamage is null)
-            return MapValue(tracker);
+        long? result = Solve(tracker);
+        return result ?? 0;
+    }
 
-        Stack<(Location l, Tracker t)> stack = [];
-        stack.Push((nextDamage.Value, tracker));
+    Location PickCell(Tracker t) => t.TDamaged.Min(_comparer);
+
+    long? Solve(Tracker root)
+    {
+        Stack<Tracker> stack = new();
+        stack.Push(root);
 
         while (stack.Count > 0)
         {
-            // if (stack.Count % 100 == 0)
-            Console.WriteLine($"Current to test is: {stack.Count}");
-            (Location loc, Tracker ctracker) = stack.Pop();
-            // Console.WriteLine($"Repairing {loc.Row},{loc.Col}...");
-            // PrintMap(ctracker);
-            if (IsPerfectLoop(ctracker))
-            {
-                Console.WriteLine($"Found perfect loop");
-                // PrintMap(ctracker);
-                return MapValue(ctracker);
-            }
-            var candidates = Candidates(ctracker, loc);
-            ctracker.TDamaged.ExceptWith([loc]);
+            var tracker = stack.Pop();
 
-            foreach (var c in candidates)
+            var loc = PickCell(tracker);
+            foreach (var c in Candidates(tracker, loc))
             {
-                HashSet<Location> tdamaged = [with(ctracker.TDamaged)];
-                Dictionary<Location, char> tknown = [with(ctracker.TKnown)];
-                tknown.Add(loc, c);
-                Tracker newTracker = new(tknown, tdamaged, ctracker.Repared);
-                ReconstructPCB(newTracker);
-                nextDamage = FindNextDamaged(newTracker, lastKnown);
-                if (nextDamage is not null)
+                var next = tracker.Copy();
+                next.TKnown.Add(loc, c);
+                next.TDamaged.Remove(loc);
+
+                Location[] neighbours = [
+                    new(loc.Row - 1, loc.Col),
+                    new(loc.Row + 1, loc.Col),
+                    new(loc.Row, loc.Col - 1),
+                    new(loc.Row, loc.Col + 1)];
+
+                if (!Connect(next, loc, c) || !ReconstructPCB(next, neighbours))
                 {
-                    if (newTracker.TKnown.ContainsKey(nextDamage.Value))
-                        continue;
-                    // newTracker.Repair(c);
-                    stack.Push((nextDamage.Value, newTracker));
+                    continue;
                 }
-                else if (IsPerfectLoop(newTracker))
-                {
-                    Console.WriteLine(new string('=', 10));
-                    Console.WriteLine("Solution found...");
-                    // PrintMap(newTracker);
 
-                    return MapValue(newTracker);
+                if (next.TDamaged.Count > 0)
+                    stack.Push(next);
+                else if (IsPerfectLoop(next))
+                {
+                    return MapValue(next);
                 }
             }
         }
 
-        return 0;
+        return null;
     }
 
     public override string SolvePart2()
