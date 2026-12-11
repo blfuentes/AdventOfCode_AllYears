@@ -93,13 +93,13 @@ let findProducers (expected: int64, instructions: Instruction list) =
         |> List.choose id
 
     let results =
-        instructions
-        |> List.rev
-        |> List.fold (fun intervals ins ->
-            intervals
-            |> List.collect (predecessors ins)
-            |> mergeIntervals
-        ) [expected, expected]
+        List.foldBack
+            (fun ins intervals ->
+                intervals
+                |> List.collect (predecessors ins)
+                |> mergeIntervals)
+            instructions
+            [expected, expected]
 
     results |> List.sumBy (fun (lo, hi) -> hi - lo + 1L)
     
