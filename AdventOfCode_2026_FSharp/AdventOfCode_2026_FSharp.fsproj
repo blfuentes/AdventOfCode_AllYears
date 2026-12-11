@@ -33,7 +33,6 @@
     <Compile Include="day11\day11_part01.fs" />
     <Compile Include="day11\day11_part02.fs" />
     <Compile Include="day12\day12_part01.fs" />
-    <Compile Include="day12\day12_part02.fs" />
     <Content Include="day00\day00_input.txt" />
     <Content Include="day00\test_input_01.txt" />
     <Content Include="day01\day01_input.txt" />

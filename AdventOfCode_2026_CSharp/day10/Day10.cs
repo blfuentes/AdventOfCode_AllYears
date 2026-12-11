@@ -13,8 +13,11 @@ public class Day10 : BaseDay
 
     public Day10(bool isTest = false) : base("10", isTest)
     {
+        string sectionSeparator = "\n\n";
+        if (Content.Contains("\r\n"))
+            sectionSeparator = "\r\n\r\n";
+
         int lakeIdx = 0;
-        var sectionSeparator = $"{Environment.NewLine}{Environment.NewLine}";
         string[] sections = Content.Split(sectionSeparator);
         _lakes = new Lake[sections.Length];
 
