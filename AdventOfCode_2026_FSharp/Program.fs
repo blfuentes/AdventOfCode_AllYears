@@ -111,10 +111,10 @@ let main argv =
     let (resultday11Part2, timer11_2) = Utilities.duration day11_part02.execute
     printfn "Final result Day 11 part 2: %d in %s" resultday11Part2 (Utilities.ms timer11_2)
 
-    //// DAY 12
-    //getInput 2026 12
-    //let (resultday12Part1, time12_1) = Utilities.duration day12_part01.execute
-    //printfn "Final result Day 12 part 1: %A in %s" resultday12Part1 (Utilities.ms time12_1)
+    // DAY 12
+    getInput 2026 12
+    let (resultday12Part1, time12_1) = Utilities.duration day12_part01.execute
+    printfn "Final result Day 12 part 1: %d in %s" resultday12Part1 (Utilities.ms time12_1)
 
     timer.Stop()
     let timespan = (TimeSpan.FromTicks timer.ElapsedTicks)
