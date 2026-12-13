@@ -145,11 +145,7 @@ public class Day10 : BaseDay
 
         long Euristic(List<Location> positions)
         {
-            return
-                alldistances
-                .Where(kvp => positions.Contains(kvp.Key))
-                .Max(kvp => kvp.Value);
-
+            return positions.Max(p => alldistances[p]);
         }
 
         static string KeyOf(List<Location> locations)
