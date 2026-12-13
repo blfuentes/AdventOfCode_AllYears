@@ -42,9 +42,10 @@ internal static class Utils
 
     public static string FormatTime(long ticks)
     {
-        long microseconds = ticks / 10;
-        long seconds = microseconds / 1_000_000;
-        long minutes = seconds / 60;
+        long totalMicroseconds = (long)((decimal)ticks * 1_000_000 / System.Diagnostics.Stopwatch.Frequency);
+        long minutes = totalMicroseconds / 60_000_000;
+        long seconds = totalMicroseconds / 1_000_000 % 60;
+        long microseconds = totalMicroseconds % 1_000_000;
 
         return $"{minutes:D2}:{seconds:D2}.{microseconds:D6}";
     }

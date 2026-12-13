@@ -123,10 +123,24 @@ public class Day10 : BaseDay
     {
         // build all distances to shelters
         Dictionary<Location, long> alldistances = [];
-        foreach (var free in lake.Free)
+        Queue<(Location target, long distance)> shelterqueue = [];
+        HashSet<Location> scanvisited = [];
+        foreach (var shelter in lake.Shelters)
         {
-            long distance = FindPath(lake, free);
-            alldistances.Add(new(free.Row, free.Col), distance);
+            shelterqueue.Enqueue((shelter, 0));
+        }
+        while (shelterqueue.TryDequeue(out (Location t, long d) current))
+        {
+            scanvisited.Add(current.t);
+            alldistances.Add(current.t, current.d);
+            foreach ((int dr, int dc) in _neighbours)
+            {
+                var newPos = new Location(current.t.Row + dr, current.t.Col + dc);
+                if (!lake.Crystals.Contains(newPos) && scanvisited.Add(newPos))
+                {
+                    shelterqueue.Enqueue((newPos, current.d + 1L));
+                }
+            }
         }
 
         long Euristic(List<Location> positions)
