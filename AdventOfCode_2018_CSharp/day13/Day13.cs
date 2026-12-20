@@ -9,7 +9,7 @@ public class Day13 : BaseDay
 
     private readonly Dictionary<(int Row, int Col), Cart> _carts;
 
-    struct Cart((int, int) Pos, (int, int) Dir, int TurnState)
+    class Cart((int, int) Pos, (int, int) Dir, int TurnState)
     {
         public (int Row, int Col) Pos = Pos;
         public (int Dr, int Dc) Dir = Dir;
@@ -20,15 +20,18 @@ public class Day13 : BaseDay
     {
         var lines = File.ReadAllLines(InputPath);
 
-        _map = new char[lines.Length][];
+        (int rowlength, int collength) = (lines.Length, lines[0].Length);
+        _map = new char[rowlength][];
         _carts = [];
 
         foreach ((string line, int r) in lines.Select((l, i) => (l, i)))
         {
-            _map[r] = new char[line.Length];
+            _map[r] = new char[collength];
             foreach ((char s, int c) in line.Select((c, i) => (c, i)))
             {
-                _map[r][c] = s;
+                _map[r][c] =
+                    (s == '>' || s == '<') ? '-' :
+                    ((s == '^' || s == 'v') ? '|' : s);
                 var dir = s switch
                 {
                     '>' => (0, 1),
@@ -124,6 +127,38 @@ public class Day13 : BaseDay
         cart.Pos = (cart.Pos.Row + cart.Dir.Dr, cart.Pos.Col + cart.Dir.Dc);
     }
 
+    static char SymbolOfDir((int, int) dir)
+    {
+        return dir switch
+        {
+            (0, 1) => '>',
+            (0, -1) => '<',
+            (1, 0) => 'v',
+            (-1, 0) => '^'
+        };
+    }
+
+    void PrintMap()
+    {
+        for (int r = 0; r < _map.GetLength(0); r++)
+        {
+            for (int c = 0; c < _map[0].GetLength(0); c++)
+            {
+                char s;
+                if (_carts.TryGetValue((r, c), out var cart))
+                {
+                    s = SymbolOfDir(cart.Dir);
+                }
+                else
+                {
+                    s = _map[r][c];
+                }
+                Console.Write(s);
+            }
+            Console.WriteLine();
+        }
+    }
+
     #region Part 1
     [Benchmark]
     public string RunPart1()
@@ -135,9 +170,10 @@ public class Day13 : BaseDay
             Dictionary<(int Row, int Col), Cart> newCarts = [with(_carts)];
             foreach (var cart in newCarts.OrderBy(kvp => kvp.Key.Row))
             {
+                Move(cart.Value);
                 if (_carts.ContainsKey(cart.Value.Pos))
                 {
-                    position = $"{cart.Value.Pos.Col},{cart.Value.Pos.Col}";
+                    position = $"{cart.Value.Pos.Col},{cart.Value.Pos.Row}";
                     crashed = true;
                 }
                 if (!crashed)
@@ -161,9 +197,29 @@ public class Day13 : BaseDay
 
     #region Part 2
     [Benchmark]
-    public int RunPart2()
+    public string RunPart2()
     {
-        return Content.Length;
+        string position = "";
+        while (_carts.Count > 1)
+        {
+            Dictionary<(int Row, int Col), Cart> newCarts = [with(_carts)];
+            foreach (var cart in newCarts.OrderBy(kvp => kvp.Key.Row).ThenBy(kvp => kvp.Key.Col))
+            {
+                if (!_carts.ContainsKey(cart.Key)) continue;
+                Move(cart.Value);
+                if (!_carts.ContainsKey(cart.Value.Pos))
+                {
+                    _carts.Add(cart.Value.Pos, cart.Value);
+                }
+                else
+                {
+                    _carts.Remove(cart.Value.Pos);
+                }
+                _carts.Remove(cart.Key);
+            }
+        }
+        position = $"{_carts.First().Value.Pos.Col},{_carts.First().Value.Pos.Row}";
+        return position;
     }
 
     public override string SolvePart2()
